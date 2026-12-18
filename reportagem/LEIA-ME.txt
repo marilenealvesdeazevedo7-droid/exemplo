@@ -1,0 +1,5 @@
+Coloque aqui os arquivos da página reportagem.html:
+- reportagem.mp3 (ou reportagem.m4a)  -> áudio da repórter. O texto do áudio está na própria página, em "Ler a transcrição".
+- passarela.jpg  -> foto da escada da passarela (legenda: imagem ilustrativa)
+- escola.jpg     -> foto da fachada da escola (opcional)
+Enquanto o arquivo não existe, a página mostra um aviso no lugar.
