@@ -1,0 +1,28 @@
+PROTÓTIPO DE MISTÉRIO — versão 37
+
+COMO ABRIR
+1. Extraia o ZIP.
+2. Abra index.html em um navegador moderno.
+3. Preserve a estrutura de pastas: img/, reportagem/ e os arquivos HTML devem permanecer juntos.
+4. A página de brincadeira é nao_clique.html e foi mantida sem alterações.
+
+CONTAS E PROGRESSÃO
+- A ordem de acesso e as credenciais continuam integradas às pistas da história.
+- O progresso de desbloqueio continua sendo guardado no navegador, conforme a implementação do protótipo.
+- As credenciais são fictícias e fazem parte do jogo.
+
+RECURSOS
+- Conversas em grupo e privadas, com progressão de acesso por pistas.
+- Envio de imagens e vídeos pelos personagens.
+- Registros de chamadas e demais elementos das conversas.
+- Página da reportagem com áudio.
+- Notificações discretas de progressão.
+
+ALTERAÇÕES DA VERSÃO 37
+- Removido completamente o caderno de investigação, incluindo botão, telas, cronologia, perguntas e anotações.
+- Mantida a correção de login da versão 36.
+- A página nao_clique.html não foi alterada.
+
+OBSERVAÇÕES
+- O protótipo é estático (HTML/CSS/JavaScript). Não use senhas reais nem coloque informações pessoais ou sensíveis nos arquivos publicados.
+- A publicação na internet torna os arquivos e o conteúdo do site acessíveis publicamente.

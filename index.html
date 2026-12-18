@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
+<title>Mensagens</title>
+<style>
+:root{--green:#075e54;--green2:#128c7e;--bg:#e5ddd5;--ink:#111b21;--muted:#667781;--panel:#f0f2f5;--mine:#d9fdd3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#dfe5e7;color:var(--ink);min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--white);display:flex;flex-direction:column;box-shadow:0 0 24px #0002}
+.top{height:62px;background:var(--green);color:white;display:flex;align-items:center;padding:0 16px;gap:12px}
+.logo{width:38px;height:38px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-size:20px}
+.top strong{font-size:17px}.top small{display:block;color:#d5eeea;font-size:12px;margin-top:3px}
+.screen{display:none;flex:1;min-height:calc(100vh - 62px)}.screen.active{display:flex;flex-direction:column}
+.login{padding:30px 24px;justify-content:center;background:#f7f9fa}
+.versao{margin-top:28px;text-align:center;font-size:11px;color:#9aa5a8}.login h1{font-size:24px;margin:0 0 8px}.login p{color:var(--muted);line-height:1.45;margin:0 0 24px}
+label{font-size:13px;font-weight:bold;display:block;margin:14px 0 7px}
+input{width:100%;padding:14px;border:1px solid #ccd4d8;border-radius:9px;background:white;outline:none}
+input:focus{border-color:var(--green2)}
+.primary{border:0;border-radius:9px;background:var(--green2);color:white;padding:14px;width:100%;font-weight:bold;margin-top:18px}
+.error{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}
+.chathead{background:#f0f2f5;padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e8ea}
+.avatar{width:42px;height:42px;border-radius:50%;background:#d8e8e5;color:var(--green);display:grid;place-items:center;font-weight:bold;flex:none;overflow:hidden}
+.avatar img,.mini-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chathead .meta{flex:1}.chathead strong{font-size:15px}.chathead small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.back{border:0;background:transparent;font-size:23px;color:var(--green);padding:4px}
+.messages{flex:1;background-color:var(--bg);padding:14px 10px 24px;overflow:auto;background-image:radial-gradient(#fff4 1px,transparent 1px);background-size:18px 18px}
+.day{margin:5px auto 15px;width:max-content;background:#fff9d8;color:#68747a;border-radius:7px;padding:6px 10px;font-size:11px;box-shadow:0 1px 1px #0001}
+.msgline{display:flex;align-items:flex-end;gap:6px;margin:7px 0}.msgline.grouped{margin-top:-4px}.msgline.mine{justify-content:flex-end}
+.mini-avatar{width:27px;height:27px;border-radius:50%;background:#d8e8e5;overflow:hidden;flex:none;display:grid;place-items:center;font-size:10px;color:var(--green);font-weight:bold}.mini-avatar.avatar-spacer{visibility:hidden}
+.msg{max-width:80%;width:max-content;padding:7px 9px 5px;border-radius:8px;background:white;box-shadow:0 1px 1px #0002;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.35}
+.file-card{display:flex;align-items:center;gap:10px;min-width:210px;padding:8px;border-radius:8px;background:#0000000d;color:inherit;text-decoration:none}.file-icon{flex:none;width:42px;height:48px;border-radius:6px;background:#667781;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}.file-icon.docx,.file-icon.doc{background:#2b579a}.file-icon.pdf{background:#d93025}.file-info{display:flex;flex-direction:column;min-width:0;gap:2px}.file-info strong{font-size:13px;overflow-wrap:anywhere}.file-info small{font-size:11px;color:#667781}
+.msg-link{color:#008069;font-weight:600;text-decoration:underline;text-underline-offset:2px}.msg-link:visited{color:#008069}
+.msg.mine{background:var(--mine)}.sender{font-size:12px;font-weight:bold;color:#6b8d86;margin-bottom:3px}.time{font-size:10px;color:#879398;text-align:right;margin:3px 0 0 18px}
+.notice{font-size:12px;color:#667781;text-align:center;padding:13px;background:#f7f9fa}
+.composer{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f0f2f5;border-top:1px solid #e2e6e8}.composer input[type=text]{flex:1;min-width:0;border:0;outline:0;border-radius:22px;padding:12px 15px;background:white;font-size:14px}.sender-select{flex:none;max-width:104px;min-width:78px;border:0;border-radius:18px;background:#fff;color:#40545c;padding:9px 5px;font-size:12px;outline:0}.attach-btn,.send-btn{border:0;border-radius:50%;width:40px;height:40px;flex:none;font-size:23px;background:transparent;color:#54656f}.send-btn{background:#128c7e;color:white;font-size:17px}.media-content{display:block;max-width:min(250px,65vw);max-height:340px;border-radius:8px;object-fit:contain;background:#000}.media-caption{margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}.media-file-note{font-size:11px;color:#667781;margin-top:5px}.system-event{display:flex;justify-content:center;margin:10px 0 12px;padding:0 18px}.system-event span{display:inline-block;max-width:90%;padding:6px 11px;border-radius:8px;background:#e1f3fb;color:#54656f;font-size:12px;line-height:1.35;text-align:center;box-shadow:0 1px 1px #00000012}.callline{display:flex;justify-content:center;margin:12px 0}
+.callcard{border:0;background:#fff;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:11px;min-width:218px;max-width:88%;text-align:left;box-shadow:0 1px 1px #0002;color:var(--ink)}
+.callicon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8f5e9;color:#188038;font-size:19px;flex:none}
+.callicon.missed{background:#fce8e6;color:#d93025}
+.callinfo{flex:1;min-width:0}.callinfo strong{font-size:13px;display:block}.callinfo small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.callarrow{font-size:18px;color:var(--muted)}
+.call-overlay{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:22px;z-index:20}
+.call-overlay.show{display:flex}
+.call-dialog{width:min(100%,340px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0004}
+.call-dialog h3{margin:0 0 15px;font-size:18px}.call-detail{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f1;font-size:13px}.call-detail span{color:var(--muted)}
+.call-close{width:100%;margin-top:18px;border:0;border-radius:9px;padding:12px;background:var(--green2);color:#fff;font-weight:bold}
+
+.list{padding:0;background:#fff}.account{padding:16px;border:0;border-bottom:1px solid #e9edef;width:100%;display:flex;align-items:center;gap:12px;background:white;text-align:left}
+.account .desc{flex:1}.account strong{display:block}.account small{color:var(--muted);display:block;margin-top:4px}
+.logout{border:0;background:transparent;color:white;margin-left:auto;font-size:12px}.edit-top{border:1px solid #ffffff66;border-radius:8px;background:#ffffff18;color:white;padding:7px 10px;font-size:12px}
+.photo-screen{padding:18px;background:#f7f9fa;overflow:auto}.photo-screen h2{font-size:21px;margin:6px 0}.photo-screen p{font-size:13px;line-height:1.45;color:var(--muted)}
+.photo-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e4e9eb}.photo-row .avatar{width:54px;height:54px}.photo-row .photo-name{flex:1;font-weight:bold;font-size:14px}.photo-row input{max-width:155px;padding:8px;font-size:12px}
+.photo-actions{display:flex;gap:8px;margin-top:18px}.photo-actions button{flex:1;border:0;border-radius:8px;padding:12px;background:#e4ecea;color:var(--green);font-weight:bold}
+.color-screen{padding:18px;background:#f7f9fa;overflow:auto}.color-screen h2{font-size:21px;margin:6px 0}.color-screen p{font-size:13px;line-height:1.45;color:var(--muted)}.color-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e4e9eb}.color-row .color-name{flex:1;font-weight:bold;font-size:14px}.color-row input[type=color]{width:54px;height:42px;padding:3px;border:1px solid #ccd4d8;border-radius:8px;background:white}
+@media (min-width:700px) and (min-height:600px){
+ body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px;background:radial-gradient(ellipse at center,#eef2f3 0%,#d7dfe2 72%,#cbd5d9 100%)}
+ .app{position:relative;width:min(420px,calc(100vw - 64px));height:min(860px,calc(100vh - 64px));min-height:0;margin:0;border:10px solid #182126;border-radius:42px;overflow:hidden;box-shadow:0 28px 70px #14232c45,0 0 0 1px #ffffffaa}
+ .app:after{content:"";position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:84px;height:4px;border-radius:99px;background:#182126;opacity:.48;pointer-events:none;z-index:30}
+ .screen{min-height:0}
+}
+@media (min-width:600px) and (max-width:699px){body{padding:18px 0}.app{min-height:calc(100vh - 36px);border-radius:12px;overflow:hidden}.screen{min-height:calc(100vh - 98px)}}
+
+.story-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#173f35;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px #0003;font-size:13px;z-index:40;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}.story-toast.show{opacity:1;transform:translate(-50%,0)}
+
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div class="logo">✉</div><div><strong>Mensagens</strong><small id="topStatus">acesso privado</small></div><button class="logout" id="logout" style="display:none">Sair</button></header>
+ <section class="screen login active" id="loginScreen">
+  <h1>Entrar na conta</h1><p>Use as credenciais encontradas durante a investigação.</p>
+  <label for="username">Usuário</label><input id="username" autocomplete="username" placeholder="Digite o usuário">
+  <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Digite a senha">
+  <button class="primary" id="loginBtn">Entrar</button><div class="error" id="error"></div><div class="versao">v37 · protótipo</div>
+ </section>
+ <section class="screen" id="chatScreen">
+  <div class="chathead"><button class="back" id="back" aria-label="Voltar">‹</button><div class="avatar" id="avatar">G</div><div class="meta"><strong id="chatTitle">Grupo</strong><small id="chatSubtitle">online</small></div></div>
+  <div class="messages" id="messages"></div>
+ </section>
+ <section class="screen list" id="listScreen">
+  <div class="chathead"><div class="avatar">M</div><div class="meta"><strong>Conversas</strong><small>Histórico desta conta</small></div></div><div id="conversationList"></div>
+ </section>
+ <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-labelledby="callDialogTitle">
+  <div class="call-dialog">
+   <h3 id="callDialogTitle">Detalhes da chamada</h3>
+   <div id="callDialogContent"></div>
+   <button class="call-close" id="closeCallDetails">Fechar</button>
+  </div>
+ </div>
+<div class="story-toast" id="storyToast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+// Protótipo fictício. Senhas de demonstração; não use credenciais reais.
+// COMO ADICIONAR FOTO OU VÍDEO (igual às mensagens e chamadas):
+//   {from:"Cauan",media:"img/midia/foto1.jpg",text:"legenda opcional",time:"20:15"},
+//   {from:"Pedro",media:"img/midia/video1.mp4",kind:"video",time:"20:16"},
+// "kind" é opcional (vídeo é detectado por .mp4/.webm/.mov). Coloque os arquivos na pasta img/midia/.
+const ACCOUNTS = {
+ grupo:{password:"grupo123",title:"Los cabaços",subtitle:"Jason, John, Pedro e Cauan",avatar:"4",conversations:[{title:"Los cabaços",subtitle:"Jason, John, Pedro e Cauan",avatar:"4",avatarKey:"grupo",messages:[
+{day:"Quarta-feira, 09 de Novembro"},
+{from:"Cauan",text:"alguém vai jogar hj?",time:"19:34"},
+{from:"Jason",text:"depende",time:"19:34"},
+{from:"Cauan",text:"depende doq mano",time:"19:35"},
+{from:"Jason",text:"se vc parar de jogar igual um bot",time:"19:35"},
+{from:"Cauan",text:"vai se fuder KKKKKK",time:"19:35"},
+{from:"Pedro",text:"kakakakakak",time:"19:36"},
+{from:"John",text:"Posso entrar daqui a pouco. Ainda estou terminando uma atividade.",time:"19:37"},
+{from:"Jason",text:"o john tem compromisso com a nasa",time:"19:37"},
+{from:"John",text:"É só uma atividade de história.",time:"19:38"},
+{from:"Cauan",text:"KKKKKKKK",time:"19:38"},
+{from:"Pedro",text:"vou entrar tbm, só pegar água",time:"19:41"},
+{from:"Jason",text:"vai buscar na fonte?",time:"19:41"},
+{from:"Pedro",text:"vai tomar no cu",time:"19:42"},
+{from:"Cauan",text:"já abri aqui",time:"19:49"},
+{from:"Jason",text:"entra logo",time:"19:49"},
+{from:"John",text:"Estou entrando.",time:"19:52"},
+{from:"Cauan",text:"combate?",time:"19:53"},
+{from:"Jason",text:"óbvio",time:"19:53"},
+{from:"Pedro",text:"depois não reclama quando perder",time:"19:54"},
+{from:"Jason",text:"eu carrego vcs",time:"19:54"},
+{from:"Cauan",text:"carrega a própria conta primeiro",time:"19:54"},
+{from:"Pedro",text:"kakakakakak",time:"19:55"},
+{from:"Jason",text:"KKKKKKKK vai vendo",time:"19:55"},
+{from:"Cauan",text:"pera aí que vou ligar",time:"19:57"},
+{type:"call",kind:"voice",status:"outgoing",duration:"12 minutos",time:"19:58"},
+{from:"Cauan",text:"MANO O PEDRO FICOU ESCONDIDO",time:"20:11"},
+{from:"Pedro",text:"eu tava sem munição, animal",time:"20:07"},
+{from:"Jason",text:"e morreu mesmo assim",time:"20:08"},
+{from:"Pedro",text:"acontece",time:"20:08"},
+{from:"John",text:"Pelo menos chegamos perto do final.",time:"20:09"},
+{from:"Cauan",text:"john tentando achar o lado bom KKKKK",time:"20:09"},
+{from:"John",text:"Alguém precisa.",time:"20:10"},
+{from:"Jason",text:"mais uma",time:"20:10"},
+{from:"John",text:"Só mais uma. Preciso acordar cedo.",time:"20:11"},
+{from:"Cauan",text:"essa frase é perigosa",time:"20:11"},
+
+{day:"Quinta-feira, 10 de Novembro"},
+{from:"Jason",text:"bora jogar",time:"20:34"},
+{from:"Jason",text:"??",time:"20:46"},
+{from:"Cauan",text:"calma to jantando",time:"20:48"},
+{from:"Jason",text:"tu chamou ontem e hoje some",time:"20:48"},
+{from:"Cauan",text:"eu nem chamei hoje KKKKK",time:"20:49"},
+{from:"Pedro",text:"hoje não consigo, tenho que resolver um negócio aqui",time:"20:52"},
+{from:"Jason",text:"ih",time:"20:52"},
+{from:"John",text:"Também não vou conseguir hoje.",time:"20:54"},
+{from:"Jason",text:"beleza então só eu e o cauan",time:"20:55"},
+{from:"Cauan",text:"agora sim, dupla de milhões",time:"20:55"},
+{from:"Jason",text:"de centavos",time:"20:56"},
+{from:"Cauan",text:"KKKKKKKKKK",time:"20:56"},
+{from:"Cauan",text:"mano minha mãe comprou um negócio aqui e esqueceu no carro",time:"21:31"},
+{from:"Jason",text:"e eu com isso",time:"21:31"},
+{from:"Cauan",text:"nada, só contando",time:"21:32"},
+{from:"Jason",text:"KKKKKKKK",time:"21:32"},
+{from:"Cauan",text:"vou lá pegar, já volto",time:"21:33"},
+{from:"Jason",text:"vai logo",time:"21:33"},
+{from:"Cauan",text:"mandão",time:"21:33"},
+
+{day:"Sábado, 12 de Novembro"},
+{from:"Pedro",text:"alguém acordado?",time:"11:32"},
+{from:"Cauan",text:"agora sim",time:"11:47"},
+{from:"Jason",text:"oq foi",time:"11:48"},
+{from:"Pedro",text:"nada, só queria saber se vcs iam sair mais tarde",time:"11:49"},
+{from:"Cauan",text:"depende pra onde",time:"11:50"},
+{from:"Jason",text:"qualquer lugar menos shopping",time:"11:51"},
+{from:"Pedro",text:"ninguém falou shopping KKKKK",time:"11:51"},
+{from:"John",text:"Ainda não sei. Vou perguntar aqui em casa.",time:"11:53"},
+{from:"Cauan",text:"john precisa protocolar a saída",time:"11:54"},
+{from:"John",text:"Preciso avisar, sim.",time:"11:54"},
+{from:"Jason",text:"KKKKKKKK",time:"11:55"},
+{from:"Pedro",text:"deixa o cara",time:"11:56"},
+{from:"Cauan",text:"blz pai",time:"11:56"},
+{from:"Pedro",text:"kakakakakak",time:"11:57"},
+{from:"Jason",text:"mais tarde a gente vê",time:"12:03"},
+{from:"Cauan",text:"fechou",time:"12:04"},
+
+{day:"Domingo, 13 de Novembro"},
+{from:"Cauan",text:"alguém tem a foto da matéria de ontem?",time:"18:47"},
+{from:"Pedro",text:"qual matéria?",time:"18:51"},
+{from:"Cauan",text:"a que o professor passou no final",time:"18:52"},
+{from:"Jason",text:"tu tava dormindo?",time:"18:52"},
+{from:"Cauan",text:"tava prestando atenção em outras coisas",time:"18:53"},
+{from:"Pedro",text:"isso quer dizer que tava conversando KKKKK",time:"18:53"},
+{from:"John",text:"Eu tenho. Vou mandar.",time:"18:55"},
+{from:"John",media:"img/midia/atividadedogrupo.jpg",kind:"image", time:"18:56"},
+{from:"Cauan",text:"salvou",time:"18:56"},
+{from:"Jason",text:"manda sem cortar dessa vez",time:"18:57"},
+{from:"John",text:"A foto está inteira.",time:"18:57"},
+{from:"Pedro",text:"kakakakakak",time:"18:58"},
+{from:"Cauan",text:"o homem não aceita crítica",time:"18:58"},
+
+{day:"Segunda-feira, 14 de Novembro"},
+{from:"John",text:"Alguém sabe se a atividade é para amanhã ou quarta?",time:"17:26"},
+{from:"Cauan",text:"eu nem sabia que tinha atividade",time:"17:28"},
+{from:"Pedro",text:"quarta eu acho",time:"17:29"},
+{from:"Jason",text:"é amanhã",time:"17:31"},
+{from:"John",text:"Tem certeza?",time:"17:32"},
+{from:"Jason",text:"não KKKKKKK",time:"17:32"},
+{from:"Pedro",text:"pergunta pro professor amanhã, john",time:"17:33"},
+{from:"John",text:"Vou confirmar.",time:"17:34"},
+{from:"Cauan",text:"e eu vou fingir que não vi",time:"17:34"},
+
+{day:"Quarta-feira, 16 de Novembro"},
+{from:"Cauan",text:"mano vcs viram a confusão na sala hj?",time:"15:38"},
+{from:"Pedro",text:"qual delas?",time:"15:39"},
+{from:"Cauan",text:"a do fundo KKKKK",time:"15:40"},
+{from:"Jason",text:"o cara quase derrubou a carteira",time:"15:41"},
+{from:"Pedro",text:"o professor ficou muito puto",time:"15:42"},
+{from:"John",text:"Ele já tinha pedido para a turma fazer silêncio.",time:"15:43"},
+{from:"Cauan",text:"e ninguém colaborou",time:"15:44"},
+{from:"Jason",text:"tem gente que parece que faz de propósito",time:"15:45"},
+{from:"Pedro",text:"isso vale pra metade da sala",time:"15:46"},
+{from:"Cauan",text:"inclusive vc",time:"15:46"},
+{from:"Jason",text:"vai se fuder KKKKK",time:"15:47"},
+{from:"Pedro",text:"kakakakakak",time:"15:47"},
+{from:"John",text:"Vocês dois não conseguem ficar cinco minutos sem discutir.",time:"15:48"},
+{from:"Cauan",text:"é o entretenimento da turma",time:"15:48"},
+
+{day:"Quinta-feira, 17 de Novembro"},
+{from:"John",text:"alguém consegue me ajudar com a plataforma da escola?",time:"16:18"},
+{from:"Cauan",text:"depende do pagamento",time:"16:19"},
+{from:"Pedro",text:"oq aconteceu?",time:"16:19"},
+{from:"John",text:"Não estou conseguindo enviar um arquivo. Fica carregando e depois dá erro.",time:"16:20"},
+{from:"Jason",text:"manda print",time:"16:21"},
+{from:"John",text:"um momento",time:"16:22"},
+{from:"John",media:"img/midia/teladeerro.png",time:"16:24"},
+{from:"Cauan",text:"já tentou sair e entrar?",time:"16:25"},
+{from:"John",text:"Sim, duas vezes.",time:"16:25"},
+{from:"Pedro",text:"tenta pelo navegador em vez do app",time:"16:26"},
+{from:"John",text:"Vou tentar. Obrigado.",time:"16:27"},
+{from:"Pedro",text:"se quiser eu te explico por ligação",time:"16:28"},
+{type:"call",kind:"video",status:"incoming",duration:"4 minutos",time:"16:29"},
+{from:"Jason",text:"o pedro virou suporte técnico",time:"16:34"},
+{from:"Pedro",text:"cobro barato",time:"16:28"},
+{from:"Cauan",text:"eu cobro em lanche",time:"16:28"},
+{from:"John",text:"Consegui enviar pelo navegador.",time:"16:34"},
+{from:"Pedro",text:"aí sim",time:"16:35"},
+{from:"Cauan",text:"e meu lanche?",time:"16:35"},
+{from:"John",text:"Vou considerar a possibilidade.",time:"16:36"},
+{from:"Jason",text:"KKKKKKKKKK",time:"16:36"},
+{from:"John",text:"Login: amigo1",time:"16:40"},
+{from:"John",text:"Senha: amigo1",time:"16:40"},
+
+{day:"Sexta-feira, 18 de Novembro"},
+{from:"Cauan",text:"john deu certo aquilo?",time:"14:32"},
+{from:"John",text:"Deu, obrigado. Era o navegador mesmo.",time:"14:34"},
+{from:"Pedro",text:"viu, 50 reais",time:"14:35"},
+{from:"John",text:"Não combinamos esse valor.",time:"14:35"},
+{from:"Cauan",text:"agora já era, contrato verbal",time:"14:36"},
+{from:"Jason",text:"cobra juros",time:"14:36"},
+{from:"Pedro",text:"kakakakakak",time:"14:37"},
+{from:"John",text:"Vocês são impossíveis.",time:"14:38"},
+{from:"Cauan",text:"falando sério, depois me chama se precisar",time:"14:39"},
+{from:"John",text:"Certo. Obrigado.",time:"14:40"},
+
+{day:"Sábado, 19 de Novembro"},
+{from:"Pedro",text:"vcs vão fazer alguma coisa hj?",time:"17:42"},
+{from:"Cauan",text:"acho que vou ficar em casa",time:"17:43"},
+{from:"Jason",text:"vou sair mais tarde",time:"17:44"},
+{from:"Pedro",text:"milagre",time:"17:45"},
+{from:"Jason",text:"vai tomar no cu",time:"17:45"},
+{from:"Cauan",text:"AKKAKAKSKSK",time:"17:46"},
+{from:"John",text:"Também devo ficar em casa.",time:"17:47"},
+{from:"Jason",text:"vcs são muito caseiros",time:"17:48"},
+{from:"Pedro",text:"nem todo mundo tem energia pra sair todo dia",time:"17:49"},
+{from:"Jason",text:"eu tbm não saio todo dia porra",time:"17:49"},
+{from:"Cauan",text:"discussão importante essa",time:"17:50"},
+
+{day:"Domingo, 20 de Novembro"},
+{from:"Cauan",text:"acordaram?",time:"11:36"},
+{from:"Pedro",text:"infelizmente",time:"11:42"},
+{from:"Jason",text:"fala",time:"11:44"},
+{from:"Cauan",text:"bora jogar mais tarde",time:"11:45"},
+{from:"Pedro",text:"qual jogo?",time:"11:46"},
+{from:"Jason",text:"qualquer coisa menos brawl",time:"11:47"},
+{from:"Cauan",text:"ué enjoou?",time:"11:48"},
+{from:"Jason",text:"só quero jogar outra coisa, carai",time:"11:49"},
+{from:"John",text:"Posso entrar depois do almoço, se decidirem.",time:"11:53"},
+{from:"Pedro",text:"olha só, john online",time:"11:54"},
+{from:"John",text:"Eu apareço de vez em quando.",time:"11:55"},
+{from:"Cauan",text:"evento raro",time:"11:55"},
+{from:"Jason",text:"decidam aí depois",time:"11:57"},
+
+{day:"Segunda-feira, 21 de Novembro"},
+{from:"John",text:"O professor confirmou a data do trabalho. Continua quarta-feira.",time:"16:08"},
+{from:"Cauan",text:"acabou minha esperança",time:"16:10"},
+{from:"Pedro",text:"vc tinha esperança? kakakakak",time:"16:11"},
+{from:"Cauan",text:"muita",time:"16:11"},
+{from:"Jason",text:"faz logo essa porra",time:"16:12"},
+{from:"Pedro",text:"falou o que vai começar hoje às 23h",time:"16:13"},
+{from:"Jason",text:"eu já fiz metade",time:"16:13"},
+{from:"Cauan",text:"metade do título",time:"16:14"},
+{from:"Jason",text:"KKKKKKKK vai se fuder",time:"16:14"},
+{from:"John",text:"Se alguém precisar, posso enviar minhas anotações.",time:"16:16"},
+{from:"Pedro",text:"manda depois pfv",time:"16:17"},
+{from:"John",text:"Envio quando chegar em casa.",time:"16:18"},
+
+{day:"Quinta-feira, 24 de Novembro"},
+{from:"Cauan",text:"o intervalo hj tava impossível",time:"16:12"},
+{from:"Pedro",text:"tava cheio mesmo",time:"16:13"},
+{from:"Jason",text:"vcs reclamam de tudo pqp",time:"16:14"},
+{from:"Cauan",text:"tinha uma fila que não acabava nunca",time:"16:15"},
+{from:"Pedro",text:"e nem tinha lugar pra sentar",time:"16:16"},
+{from:"John",text:"Poderiam ter ficado na sala.",time:"16:18"},
+{from:"Jason",text:"john prefere ficar na sala até no recreio",time:"16:19"},
+{from:"John",text:"Pelo menos lá é mais tranquilo.",time:"16:20"},
+{from:"Cauan",text:"KKKKKKKKKK",time:"16:20"},
+{from:"Pedro",text:"cada um com seu rolê",time:"16:21"},
+
+{day:"Sexta-feira, 25 de Novembro"},
+{from:"Cauan",text:"finalmente sexta",time:"17:08"},
+{from:"Pedro",text:"essa semana demorou",time:"17:09"},
+{from:"Jason",text:"parece que vcs trabalham em mina",time:"17:10"},
+{from:"Cauan",text:"eu sofro muito",time:"17:10"},
+{from:"John",text:"Pelo menos agora temos o fim de semana.",time:"17:12"},
+{from:"Pedro",text:"vai fazer oq?",time:"17:13"},
+{from:"John",text:"Ainda não sei. Talvez termine um livro.",time:"17:14"},
+{from:"Jason",text:"KKKKKKKKKK",time:"17:14"},
+{from:"Cauan",text:"o homem vai descansar lendo",time:"17:15"},
+{from:"John",text:"É uma atividade normal.",time:"17:15"},
+{from:"Pedro",text:"deixa ele pô",time:"17:16"},
+{from:"Jason",text:"alguém vai jogar mais tarde?",time:"17:18"},
+{from:"Cauan",text:"aí sim",time:"17:18"},
+
+{day:"Domingo, 27 de Novembro"},
+{from:"Cauan",text:"pergunta séria",time:"14:26"},
+{from:"Pedro",text:"lá vem",time:"14:26"},
+{from:"Jason",text:"fala logo",time:"14:27"},
+{from:"Cauan",text:"1 milhão pra ficar 1 mês sem celular, aceitavam?",time:"14:28"},
+{from:"Pedro",text:"aceitava fácil",time:"14:28"},
+{from:"Jason",text:"óbvio KKKKK",time:"14:29"},
+{from:"John",text:"Um milhão é dinheiro suficiente para compensar um mês.",time:"14:31"},
+{from:"Cauan",text:"john respondeu como se fosse entrevista",time:"14:31"},
+{from:"Pedro",text:"eu ia comprar um celular melhor depois",time:"14:32"},
+{from:"Jason",text:"genio",time:"14:32"},
+{from:"Cauan",text:"eu ia comprar um pc",time:"14:33"},
+{from:"Pedro",text:"pro cauan parar de reclamar do dele",time:"14:33"},
+{from:"Cauan",text:"MEU PC É BOM",time:"14:34"},
+{from:"Jason",text:"aham",time:"14:34"},
+{from:"Cauan",text:"vcs são tudo invejoso",time:"14:35"},
+
+{day:"Segunda-feira, 28 de Novembro"},
+{from:"Cauan",text:"mano vcs viram aquele menino no intervalo?",time:"16:18"},
+{from:"Pedro",text:"qual?",time:"16:19"},
+{from:"Cauan",text:"o que tava perto da quadra, deixou os cadernos caírem",time:"16:19"},
+{from:"Jason",text:"KKKKKKKK vi",time:"16:20"},
+{from:"Pedro",text:"acho que é o Kyle, né?",time:"16:20"},
+{from:"Cauan",text:"esse mesmo",time:"16:21"},
+{from:"Jason",text:"o cara nem olhou pra trás",time:"16:22"},
+{from:"John",text:"Ele estava sozinho?",time:"16:24"},
+{from:"Cauan",text:"tava, acho que sim",time:"16:24"},
+{from:"Pedro",text:"ele é da outra turma?",time:"16:25"},
+{from:"Jason",text:"é. mó esquisito",time:"16:25"},
+{from:"John",text:"Talvez só não conheça muita gente.",time:"16:27"},
+{from:"Jason",text:"ou talvez não queira conhecer",time:"16:27"},
+{from:"Cauan",text:"vou mandar áudio, pera",time:"16:28"},
+{type:"call",kind:"voice",status:"incoming",duration:"2 minutos",time:"16:29"},
+{from:"Cauan",text:"sei lá, ele quase nunca fala com ninguém",time:"16:28"},
+{from:"Pedro",text:"tem gente que é mais na dela",time:"16:29"},
+{from:"Jason",text:"tá bom, defensor dos quietinhos",time:"16:29"},
+{from:"Pedro",text:"não tô defendendo, só falei",time:"16:30"},
+{from:"Cauan",text:"mudando de assunto, quem joga?",time:"16:31"},
+{from:"Jason",text:"eu",time:"16:31"},
+
+{day:"Terça-feira, 29 de Novembro"},
+{from:"Cauan",text:"jason KKKKKKKKK",time:"15:46"},
+{from:"Pedro",text:"que foi?",time:"15:46"},
+{from:"Cauan",text:"tu foi falar com o kyle mesmo?",time:"15:47"},
+{from:"Jason",text:"fui ué",time:"15:47"},
+{from:"Pedro",text:"pra quê?",time:"15:48"},
+{from:"Jason",text:"perguntei se ele tava procurando alguma coisa ontem",time:"15:49"},
+{from:"Cauan",text:"na frente de todo mundo KKKKK",time:"15:49"},
+{from:"Jason",text:"e daí? ele ficou me olhando",time:"15:50"},
+{from:"Pedro",text:"o que vc esperava que ele respondesse?",time:"15:50"},
+{from:"Jason",text:"sei lá, qualquer coisa",time:"15:51"},
+{from:"John",text:"Por que você foi fazer isso?",time:"15:52"},
+{from:"Jason",text:"pq achei engraçado",time:"15:52"},
+{from:"John",text:"Ele não pareceu achar.",time:"15:53"},
+{from:"Cauan",text:"ih",time:"15:53"},
+{from:"Jason",text:"lá vem o john",time:"15:54"},
+{from:"Pedro",text:"foi meio desnecessário mesmo",time:"15:54"},
+{from:"Jason",text:"vcs tão fazendo drama por nada",time:"15:55"},
+{from:"Cauan",text:"enfim, alguém fez a atividade?",time:"15:57"},
+{from:"John",text:"Eu fiz. Posso mandar depois.",time:"15:58"},
+
+{day:"Quinta-feira, 1 de Dezembro"},
+{from:"Cauan",text:"hoje o jason inventou de chamar o kyle de novo",time:"16:21"},
+{from:"Pedro",text:"de novo?",time:"16:21"},
+{from:"Jason",text:"eu só falei com ele",time:"16:22"},
+{from:"Cauan",text:"ficou chamando e o cara fingindo que não ouvia",time:"16:22"},
+{from:"Jason",text:"perguntei se tinha perdido a língua",time:"16:23"},
+{from:"Pedro",text:"aí vc queria oq, jason?",time:"16:24"},
+{from:"Jason",text:"uma resposta, porra",time:"16:24"},
+{from:"John",text:"Talvez ele simplesmente não queira conversar.",time:"16:26"},
+{from:"Jason",text:"então que fale",time:"16:26"},
+{from:"Pedro",text:"ele não é obrigado",time:"16:27"},
+{from:"Cauan",text:"gente, vcs vão brigar por causa disso agora?",time:"16:28"},
+{from:"Jason",text:"não tô brigando",time:"16:28"},
+{from:"John",text:"Só acho que você deveria deixá-lo em paz.",time:"16:29"},
+{from:"Jason",text:"anotado",time:"16:30"},
+{from:"Pedro",text:"duvido",time:"16:30"},
+{from:"Cauan",text:"AKSJAKSJAKSJ",time:"16:31"},
+
+{day:"Sexta-feira, 2 de Dezembro"},
+{from:"Pedro",text:"o intervalo foi estranho hj",time:"16:09"},
+{from:"Cauan",text:"foi mesmo",time:"16:10"},
+{from:"Jason",text:"lá vem vcs",time:"16:10"},
+{from:"Pedro",text:"vc foi mexer com o kyle de novo",time:"16:11"},
+{from:"Jason",text:"ele que veio reclamar comigo",time:"16:11"},
+{from:"Cauan",text:"ele só pediu pra vc parar",time:"16:12"},
+{from:"Jason",text:"e eu perguntei se ele tava bravo",time:"16:12"},
+{from:"Pedro",text:"cara, deixa ele quieto",time:"16:13"},
+{from:"Jason",text:"por que vcs tão defendendo ele?",time:"16:14"},
+{from:"John",text:"Ninguém está defendendo ninguém. Estamos dizendo que isso já está passando do limite.",time:"16:15"},
+{from:"Jason",text:"pqp lá vem discurso",time:"16:15"},
+{from:"Pedro",text:"não precisa transformar tudo em provocação",time:"16:16"},
+{from:"Cauan",text:"bora mudar de assunto, sério",time:"16:17"},
+{from:"Jason",text:"muda então",time:"16:18"},
+{from:"Pedro",text:"alguém vai jogar mais tarde?",time:"16:21"},
+{from:"Cauan",text:"vou",time:"16:21"},
+
+{day:"Segunda-feira, 5 de Dezembro"},
+{from:"Cauan",text:"mano deu uma confusão hj",time:"16:14"},
+{from:"Pedro",text:"oq rolou?",time:"16:15"},
+{from:"Jason",text:"nada demais",time:"16:15"},
+{from:"Cauan",text:"jason foi atrás do kyle de novo",time:"16:16"},
+{from:"Jason",text:"fui falar com ele, só isso",time:"16:16"},
+{from:"Pedro",text:"vc seguiu o cara até a biblioteca",time:"16:17"},
+{from:"Jason",text:"pq ele tava me ignorando",time:"16:17"},
+{from:"Pedro",text:"e daí? deixa o cara",time:"16:18"},
+{from:"Cauan",text:"ele mandou vc parar de encher o saco",time:"16:18"},
+{from:"Jason",text:"e eu falei pra ele parar de se achar",time:"16:19"},
+{from:"John",text:"Jason, por que você insiste nisso?",time:"16:21"},
+{from:"Jason",text:"pq eu quero, caralho",time:"16:21"},
+{from:"John",text:"Ele claramente não quer falar com você.",time:"16:22"},
+{from:"Jason",text:"então não fala mais disso",time:"16:23"},
+{from:"Pedro",text:"ninguém tá tentando te atacar",time:"16:24"},
+{from:"Cauan",text:"vamos deixar isso quieto hoje",time:"16:25"},
+{from:"Jason",text:"finalmente",time:"16:25"},
+
+{day:"Terça-feira, 6 de Dezembro"},
+{from:"Pedro",text:"jason, na moral, pega leve com o kyle",time:"16:32"},
+{from:"Jason",text:"que foi agora?",time:"16:33"},
+{from:"Pedro",text:"ontem já foi estranho. hoje vc ficou na frente dele no corredor",time:"16:34"},
+{from:"Jason",text:"eu tava parado conversando",time:"16:34"},
+{from:"Cauan",text:"ele pediu licença umas duas vezes",time:"16:35"},
+{from:"Jason",text:"não ouvi",time:"16:35"},
+{from:"Pedro",text:"vc olhou pra ele, mano",time:"16:36"},
+{from:"Jason",text:"tá, e?",time:"16:36"},
+{from:"John",text:"Vocês estão fazendo isso de propósito?",time:"16:38"},
+{from:"Jason",text:"fazendo o quê?",time:"16:38"},
+{from:"John",text:"Impedindo que ele passe, provocando. Isso está acontecendo com frequência.",time:"16:39"},
+{from:"Pedro",text:"eu não fiz nada, só tava lá",time:"16:40"},
+{from:"Cauan",text:"eu tbm não falei nada",time:"16:40"},
+{from:"Jason",text:"pronto, agora sou o vilão",time:"16:41"},
+{from:"John",text:"Não foi isso que eu disse.",time:"16:41"},
+{from:"Jason",text:"deixa pra lá",time:"16:42"},
+{from:"Pedro",text:"melhor mesmo",time:"16:43"},
+
+{day:"Quinta-feira, 8 de Dezembro"},
+{from:"Cauan",text:"vcs tão sabendo do que rolou hoje?",time:"16:41"},
+{from:"Pedro",text:"tô tentando entender ainda",time:"16:42"},
+{from:"Jason",text:"não tem muito o que entender",time:"16:42"},
+{from:"Cauan",text:"mas a coordenação chamou gente pra conversar",time:"16:43"},
+{from:"Pedro",text:"e tão perguntando de ontem também",time:"16:44"},
+{from:"Jason",text:"eu já falei o que aconteceu",time:"16:44"},
+{from:"John",text:"Você contou a mesma coisa para todos?",time:"16:45"},
+{from:"Jason",text:"que pergunta é essa?",time:"16:45"},
+{from:"Pedro",text:"cada hora aparece uma versão diferente, mano",time:"16:46"},
+{from:"Jason",text:"pq vcs ficam ouvindo qualquer um",time:"16:46"},
+{from:"Cauan",text:"não sei nem o que falar",time:"16:47"},
+{from:"John",text:"Acho melhor não ficarmos discutindo isso por aqui.",time:"16:48"},
+{from:"Jason",text:"concordo. parem de falar disso",time:"16:48"},
+{from:"Pedro",text:"não é tão simples assim",time:"16:49"},
+{type:"call",kind:"voice",status:"missed",time:"17:03"},
+{from:"Cauan",text:"jason, atende",time:"17:05"},
+{from:"Jason",text:"não posso agora",time:"17:07"},
+{from:"Cauan",text:"é rapidinho",time:"17:07"},
+{from:"Jason",text:"depois",time:"17:08"},
+
+{day:"Sexta-feira, 9 de Dezembro"},
+{from:"Pedro",text:"alguém sabe se tá tudo bem?",time:"10:18"},
+{from:"Cauan",text:"não consegui descobrir muita coisa",time:"10:19"},
+{from:"John",text:"Também não. Só ouvi comentários.",time:"10:20"},
+{from:"Jason",text:"então parem de ficar procurando",time:"10:22"},
+{from:"Pedro",text:"é difícil ignorar quando tão perguntando pra gente",time:"10:23"},
+{from:"Jason",text:"fala que não sabe",time:"10:23"},
+{from:"John",text:"Mas nós sabemos de algumas coisas.",time:"10:24"},
+{from:"Jason",text:"não começa john",time:"10:24"},
+{from:"Cauan",text:"a gente devia conversar pessoalmente",time:"10:25"},
+{from:"Pedro",text:"pode ser",time:"10:26"},
+{from:"Jason",text:"não vou ficar indo atrás de ninguém",time:"10:27"},
+{type:"call",kind:"voice",status:"outgoing",duration:"1 minuto",time:"10:41"},
+{from:"Cauan",text:"ele desligou",time:"10:43"},
+{from:"Pedro",text:"deixa ele um pouco",time:"10:44"},
+
+{day:"Sábado, 10 de Dezembro"},
+{from:"Cauan",text:"não dormi direito",time:"17:36"},
+{from:"Pedro",text:"nem eu",time:"17:38"},
+{from:"Jason",text:"vcs tão exagerando",time:"17:41"},
+{from:"John",text:"Não acho que seja exagero. Há coisas que não estão claras.",time:"17:44"},
+{from:"Cauan",text:"eu só queria que isso tudo voltasse ao normal",time:"17:45"},
+{from:"Pedro",text:"não vai voltar fingindo que nada aconteceu",time:"17:47"},
+{from:"Jason",text:"agora vcs tão querendo jogar tudo em mim?",time:"17:49"},
+{from:"John",text:"Não é isso. Mas também não podemos combinar o que dizer.",time:"17:50"},
+{from:"Cauan",text:"eu fiquei quieto quando devia ter falado",time:"17:51"},
+{from:"Pedro",text:"eu também",time:"17:52"},
+{from:"Jason",text:"vcs tão fazendo drama",time:"17:53"},
+{type:"call",kind:"video",status:"missed",time:"17:58"},
+{from:"Cauan",text:"não vou atender se for pra brigar",time:"17:59"},
+{from:"Jason",text:"então deixa",time:"18:00"},
+{from:"John",text:"Não quero continuar essa conversa aqui.",time:"18:04"},
+{from:"Cauan",text:"acho melhor eu sair",time:"18:05"},
+{type:"system",text:"Cauan saiu do grupo",time:"18:06"},
+{from:"Pedro",text:"também não quero mais participar disso",time:"18:12"},
+{type:"system",text:"Pedro saiu do grupo",time:"18:13"},
+{from:"John",text:"Preciso me afastar disso por enquanto.",time:"18:19"},
+{type:"system",text:"John saiu do grupo",time:"18:20"},
+{from:"Jason",text:"sério isso?",time:"18:24"},
+{type:"system",text:"Jason saiu do grupo",time:"18:25"}
+]}]},
+ 
+ 
+ amigo1:{password:"amigo1",title:"John",subtitle:"Conta pessoal",avatar:"1",conversations:[
+ {title:"Pedro",subtitle:"Conversa privada",avatar:"2",avatarKey:"amigo2",owner:"John",messages:[
+ {day:"Quinta-feira, 10 de Novembro"},
+ {from:"Pedro",text:"vc entendeu o que o professor pediu no trabalho?",time:"18:12"},
+ {from:"John",text:"Acho que sim. É para fazer em dupla e entregar na próxima semana.",time:"18:14"},
+ {from:"Pedro",text:"quer fazer comigo?",time:"18:15"},
+ {from:"John",text:"Claro. Posso organizar a parte escrita.",time:"18:16"},
+ {from:"Pedro",text:"sabia que vc ia querer fazer essa parte kakakakak",time:"18:17"},
+ {from:"John",text:"Alguém precisa deixar isso organizado.",time:"18:18"},
+ {day:"Segunda-feira, 14 de Novembro"},
+ {from:"John",text:"Você conseguiu encontrar o material de geografia?",time:"16:42"},
+ {from:"Pedro",text:"achei, vou te mandar",time:"16:43"},
+ {from:"Pedro",media:"img/midia/fotogeo.jpg",kind:"image",time:"16:44"},
+ {from:"John",text:"Obrigado. Vou conferir hoje à noite.",time:"16:46"},
+ {day:"Quarta-feira, 16 de Novembro"},
+ {from:"Pedro",text:"vai jogar hj?",time:"19:21"},
+ {from:"John",text:"Hoje não consigo. Tenho que terminar o trabalho.",time:"19:24"},
+ {from:"Pedro",text:"justo, depois me manda o que vc fez",time:"19:25"},
+ {from:"John",text:"Envio sim.",time:"19:26"},
+ {day:"Sábado, 19 de Novembro"},
+ {from:"Pedro",text:"mano o jason tá impossível hoje",time:"20:08"},
+ {from:"John",text:"Ele estava irritado no grupo também.",time:"20:10"},
+ {from:"Pedro",text:"ele fica assim do nada",time:"20:11"},
+ {from:"John",text:"É melhor não dar corda quando começa.",time:"20:13"},
+ {day:"Terça-feira, 22 de Novembro"},
+ {from:"John",text:"Você anotou a página que o professor passou?",time:"17:03"},
+ {from:"Pedro",text:"38 eu acho",time:"17:04"},
+ {from:"Pedro",text:"pera vou confirmar",time:"17:04"},
+ {from:"Pedro",text:"é 38 mesmo kakakakak",time:"17:06"},
+ {from:"John",text:"Certo. Obrigado.",time:"17:07"},
+ {from:"Pedro",text:"ah, me segue no insta depois",time:"17:09"},
+ {from:"John",text:"Qual é o seu usuário mesmo?",time:"17:10"},
+ {from:"Pedro",text:"pedrox790",time:"17:10"},
+ {from:"John",text:"Vou procurar.",time:"17:11"},
+ {from:"Pedro",text:"se não achar me avisa, às vezes não aparece de primeira",time:"17:12"},
+ {day:"Quarta-feira, 23 de Novembro"},
+ {from:"Pedro",text:"mano, tava vendo umas fotos antigas da escola kkkkk",time:"18:26"},
+ {from:"John",text:"E encontrou alguma coisa interessante?",time:"18:27"},
+ {from:"Pedro",text:"uma foto daquele aniversário que fizeram na sala",time:"18:28"},
+ {from:"Pedro",text:"aliás, quando é seu aniversário mesmo? sempre esqueço",time:"18:29"},
+ {from:"John",text:"17 de agosto de 2008.",time:"18:30"},
+ {from:"Pedro",text:"ahh, verdade. o meu é 12 de março de 2008",time:"18:31"},
+ {from:"John",text:"Agora está explicado por que você queria escolher o bolo naquele dia.",time:"18:32"},
+ {from:"Pedro",text:"óbvio né kakakakak, alguém tinha que escolher direito",time:"18:33"},
+ {from:"John",text:"Vou tentar lembrar desta vez.",time:"18:34"},
+ {from:"Pedro",text:"quero ver hein",time:"18:35"},
+ {day:"Sexta-feira, 25 de Novembro"},
+ {from:"Pedro",text:"vc reparou que o kyle tá ficando mais sozinho?",time:"18:32"},
+ {from:"John",text:"Reparei. Ele quase não fica com ninguém no intervalo.",time:"18:34"},
+ {from:"Pedro",text:"acho que ele evita a gente por causa do jason",time:"18:35"},
+ {from:"John",text:"Pode ser. As brincadeiras dele não ajudam.",time:"18:37"},
+ {from:"Pedro",text:"tb acho",time:"18:38"},
+ {day:"Quarta-feira, 30 de Novembro"},
+ {from:"Pedro",text:"vc tem a foto do quadro de hoje?",time:"16:51"},
+ {from:"John",text:"Tenho. Um instante.",time:"16:53"},
+ {from:"John",media:"img/midia/quadro.jpg",kind:"image",time:"16:55"},
+ {from:"Pedro",text:"salvou minha vida kakakakak",time:"16:56"},
+ {from:"John",text:"Só não esqueça de copiar antes da prova.",time:"16:57"},
+ {day:"Sexta-feira, 2 de Dezembro"},
+ {from:"Pedro",text:"o clima ficou estranho depois da aula",time:"18:06"},
+ {from:"John",text:"Também achei. Preferi não prolongar a discussão.",time:"18:08"},
+ {from:"Pedro",text:"mas vc viu o que o jason fez com o kyle né",time:"18:09"},
+ {from:"John",text:"Vi o suficiente para achar que ele deveria parar.",time:"18:11"},
+ {from:"Pedro",text:"é",time:"18:12"},
+ {day:"Terça-feira, 6 de Dezembro"},
+ {from:"Pedro",text:"viu o grupo depois?",time:"16:52"},
+ {from:"John",text:"Vi. Não gostei da forma como a conversa terminou.",time:"16:54"},
+ {from:"Pedro",text:"pelo menos vc falou alguma coisa",time:"16:55"},
+ {from:"John",text:"Não sei se adiantou.",time:"16:57"},
+ {day:"Quarta-feira, 7 de Dezembro"},
+ {from:"John",text:"Você sabe se o Kyle apareceu hoje?",time:"17:18"},
+ {from:"Pedro",text:"não vi ele",time:"17:20"},
+ {from:"Pedro",text:"perguntei pra um pessoal mas ninguém soube dizer",time:"17:21"},
+ {from:"John",text:"Entendi. Se souber de alguma coisa, me avise.",time:"17:23"}
+ ]},
+ {title:"Cauan",subtitle:"Conversa privada",avatar:"3",avatarKey:"amigo3",owner:"John",messages:[
+ {day:"Sábado, 19 de Novembro"},
+ {from:"Cauan",text:"john tu tem o link daquele negócio q o professor mandou?",time:"13:06"},
+ {from:"John",text:"Tenho. Vou encaminhar.",time:"13:08"},
+ {from:"John",text:"não clique",link:"nao_clique.html",time:"13:09"},
+ {from:"Cauan",text:"valeu mano",time:"13:10"},
+ {day:"Domingo, 27 de Novembro"},
+ {from:"Cauan",text:"KKKKKK olha isso",time:"21:43"},
+ {from:"John",text:"Não entendi o que há de tão engraçado.",time:"21:47"},
+ {from:"Cauan",text:"deixa pra lá AKKAKAKSKSK",time:"21:48"},
+ {day:"Quarta-feira, 7 de Dezembro"},
+ {from:"John",text:"Você sabe se o Pedro está online?",time:"19:02"},
+ {from:"Cauan",text:"acho q sim, falou com ele agora pouco",time:"19:04"},
+ {from:"John",text:"Certo. Obrigado.",time:"19:05"}
+ ]},
+ {title:"Jason",subtitle:"Conversa privada",avatar:"J",avatarKey:"jason",owner:"John",messages:[
+ {day:"Segunda-feira, 5 de Dezembro"},
+ {from:"Jason",text:"qual foi a sua hoje no grupo?",time:"18:42"},
+ {from:"John",text:"Não entendi.",time:"18:44"},
+ {from:"Jason",text:"ficar falando que eu passei do limite",time:"18:44"},
+ {from:"John",text:"Eu apenas disse que a situação estava ficando desconfortável.",time:"18:46"},
+ {from:"Jason",text:"vc tá levando tudo pro lado errado",time:"18:47"},
+ {from:"John",text:"Não acho que seja uma questão de lado.",time:"18:49"},
+ {from:"Jason",text:"agora vc virou amigo do kyle?",time:"18:50"},
+ {from:"John",text:"Não. Só não acho correto tratar alguém daquela maneira.",time:"18:52"},
+ {from:"Jason",text:"engraçado, nunca te incomodou antes",time:"18:53"},
+ {from:"John",text:"Talvez eu devesse ter falado antes.",time:"18:55"},
+ {day:"Terça-feira, 6 de Dezembro"},
+ {from:"Jason",text:"o pedro tá colocando coisa na sua cabeça?",time:"17:31"},
+ {from:"John",text:"Pedro não precisa me dizer o que pensar.",time:"17:34"},
+ {from:"Jason",text:"beleza então",time:"17:35"},
+ {day:"Quarta-feira, 7 de Dezembro"},
+ {from:"Jason",text:"vai continuar fazendo isso no grupo?",time:"20:16"},
+ {from:"John",text:"Se houver algo que eu considere errado, sim.",time:"20:19"},
+ {from:"Jason",text:"tá bom, john",time:"20:20"}
+ ]},
+ {title:"Notas salvas",subtitle:"Anotações",avatar:"✎",owner:"John",messages:[
+ {day:"Anotações"},
+ {from:"John",text:"Preciso lembrar do que foi dito naquele dia. Não quero me envolver, mas também não consigo fingir que não vi.",time:"21:30"}
+ ]}]},
+ amigo2:{password:"amigo2",title:"Pedro",subtitle:"Conta pessoal",avatar:"2",conversations:[
+{"title":"Cauan","subtitle":"Conversa privada","avatar":"3","avatarKey":"amigo3","owner":"Pedro","messages":[{"day":"Sexta-feira, 11 de Novembro"},{"from":"Cauan","text":"pedro Qual negócio vc tinha pra resolver ontem? vc nunca perde jogo","time":"12:30"},{"from":"Pedro","text":"meu tio apareceu aqui sem avisar kakakakak","time":"12:32"},{"from":"Pedro","text":"ficou 2 horas explicando como funciona o celular dele","time":"12:32"},{"from":"Cauan","text":"JAKSJAKSJ mano","time":"12:33"},{"from":"Cauan","text":"meu avô é pior, ele manda áudio de 4 minutos só pra dar bom dia","time":"12:34"},{"from":"Pedro","text":"4 minutos??","time":"12:35"},{"from":"Cauan","text":"e tem q ouvir tudo senão ele pergunta depois se vc ouviu","time":"12:36"},{"from":"Cauan","text":"semana passada mandou um só pra avisar q o gato sumiu e voltou AKKAKAKSKSK","time":"12:37"},{"from":"Pedro","text":"kakakakak pelo menos o gato voltou","time":"12:38"},{"from":"Pedro","text":"vai jogar hj?","time":"12:39"},{"from":"Cauan","text":"vou, se o jason não me matar primeiro","time":"12:41"},{"day":"Sábado, 12 de Novembro"},{"from":"Cauan","text":"mano vc não sabe o q aconteceu comigo hj","time":"12:30"},{"from":"Pedro","text":"oq","time":"12:32"},{"from":"Cauan","text":"perdi o 65 por 3 segundos. vi ele saindo e fiquei correndo igual idiota","time":"12:33"},{"from":"Cauan","text":"o motorista olhou pra mim pelo retrovisor e acelerou","time":"12:33"},{"from":"Pedro","text":"kakakakakak não acredito","time":"12:34"},{"from":"Cauan","text":"JAKSJAKSJ tinha Um tiozinho no ponto q ficou rindo da minha cara","time":"12:35"},{"from":"Pedro","text":"e como vc voltou?","time":"12:37"},{"from":"Cauan","text":"meu pai foi me buscar. 40 minutos de sermão","time":"12:41"},{"from":"Pedro","text":"faz parte","time":"12:43"},{"from":"Cauan","text":"o 65 é meu maior inimigo, eu juro","time":"12:44"},{"from":"Pedro","text":"kakakakak","time":"12:44"},{"day":"Quarta-feira, 16 de Novembro"},{"from":"Cauan","text":"vc fez o trabalho de ciências?","time":"12:29"},{"from":"Pedro","text":"fiz metade","time":"12:31"},{"from":"Cauan","text":"qual metade","time":"12:31"},{"from":"Pedro","text":"a q eu entendi kakakakak","time":"12:32"},{"from":"Cauan","text":"me manda a outra metade por favor","time":"12:33"},{"from":"Pedro","text":"não vou fazer seu trabalho, cauan","time":"12:34"},{"from":"Cauan","text":"só pra Eu ter uma ideia","time":"12:34"},{"from":"Pedro","text":"vc só quer copiar","time":"12:35"},{"from":"Cauan","text":"ideia é uma forma de copiar","time":"12:35"},{"from":"Pedro","text":"kakakakak tá, vou ver se acho","time":"12:37"},{"from":"Pedro","media":"img/midia/rascunho.docx","kind":"file","fileName":"ciencias_rascunho.docx","fileInfo":"DOCX · 10 KB","time":"12:42"},{"from":"Cauan","text":"valeu mano te amo","time":"12:43"},{"from":"Pedro","text":"não copia igual, pelo menos","time":"12:44"},{"from":"Pedro","text":"aliás, por que vc escreve palavra com maiúscula no meio da frase às vezes?","time":"12:46"},{"from":"Cauan","text":"é o celular novo, ele faz isso sozinho. já desisti de arrumar","time":"12:47"},{"from":"Pedro","text":"kakakakak então tá","time":"12:48"},{"day":"Sábado, 19 de Novembro"},{"from":"Cauan","text":"tá em casa?","time":"12:30"},{"from":"Pedro","text":"tô","time":"12:31"},{"from":"Cauan","text":"tô entediado. vamo ligar","time":"12:32"},{"type":"call","kind":"voice","status":"incoming","duration":"23 minutos","time":"12:35"},{"from":"Pedro","text":"aquela história da sua prima com o ex dela é muito boa kakakakak","time":"13:01"},{"from":"Cauan","text":"AKKAKAKSKSK eu juro q é Real","time":"13:02"},{"day":"Sexta-feira, 25 de Novembro"},{"from":"Cauan","text":"pedro","time":"12:30"},{"from":"Cauan","text":"tá vivo?","time":"12:30"},{"from":"Pedro","text":"tô. acabei de sair da aula","time":"12:31"},{"from":"Cauan","text":"a prova de história foi uma tragédia","time":"12:32"},{"from":"Pedro","text":"achei tranquila","time":"12:32"},{"from":"Cauan","text":"tranquila pra quem estudou né","time":"12:33"},{"from":"Cauan","text":"eu li o resumo no ônibus","time":"12:33"},{"from":"Pedro","text":"no 65 de novo?","time":"12:34"},{"from":"Cauan","text":"no 65 mesmo, atrasou e eu aproveitei pra ler","time":"12:34"},{"from":"Pedro","text":"kakakakak pelo menos serviu pra alguma coisa","time":"12:35"},{"from":"Cauan","text":"serviu pra eu errar tudo com mais calma","time":"12:36"},{"from":"Pedro","text":"kakakakak","time":"12:36"},{"from":"Cauan","text":"vc viu q o kyle nem foi no campeonato da sala hj?","time":"12:38"},{"from":"Cauan","text":"ele nunca vai em nada","time":"12:38"},{"from":"Pedro","text":"ele não é muito de sair, parece","time":"12:40"},{"from":"Cauan","text":"sei lá, Tipo, estranho","time":"12:41"},{"from":"Pedro","text":"eu ouvi uma coisa uns dias atrás, mas não sei se é verdade","time":"12:42"},{"from":"Cauan","text":"fala","time":"12:42"},{"from":"Pedro","text":"uns caras do terceiro ano tavam comentando q a família dele é meio complicada","time":"12:44"},{"from":"Cauan","text":"complicada como?","time":"12:44"},{"from":"Pedro","text":"disseram q os pais se separaram faz um tempo","time":"12:46"},{"from":"Pedro","text":"só isso q eu ouvi, não sei os detalhes","time":"12:46"},{"from":"Cauan","text":"ah, mas isso acontece com um monte de gente","time":"12:48"},{"from":"Pedro","text":"é, mas pelo jeito ele não tem muita gente por perto","time":"12:49"},{"from":"Cauan","text":"hmm","time":"12:51"},{"from":"Cauan","text":"mano vou te contar uma coisa e vc não pode rir","time":"15:10"},{"from":"Pedro","text":"já tô rindo","time":"15:11"},{"from":"Cauan","text":"minha tia me chamou de sobrinho desaparecido na frente de todo mundo","time":"15:12"},{"from":"Cauan","text":"foi o almoço de família mais longo da minha vida","time":"15:12"},{"from":"Pedro","text":"kakakakak e vc foi por qual motivo","time":"15:13"},{"from":"Cauan","text":"tinha bolo AKKAKAKSKSK","time":"15:14"},{"from":"Pedro","text":"justo","time":"15:14"},{"from":"Cauan","text":"aí ela me deu 3 fatias e perguntou da escola. falei q tá tudo bem","time":"15:16"},{"from":"Pedro","text":"kakakakak e tá?","time":"15:17"},{"from":"Cauan","text":"tá, mais ou menos","time":"15:19"},{"from":"Pedro","text":"mais ou menos como?","time":"15:20"},{"from":"Cauan","text":"nada, deixa","time":"15:22"},{"from":"Pedro","text":"vai jogar hj?","time":"20:30"},{"from":"Cauan","text":"vou sim, o jason já chamou","time":"20:32"},{"from":"Pedro","text":"então eu entro depois","time":"20:33"},{"from":"Cauan","text":"bora, o time precisa de alguém q não morra no começo","time":"20:33"},{"from":"Pedro","text":"kakakakak","time":"20:34"},{"from":"Cauan","text":"JAKSJAKSJ falei de vc não","time":"20:35"},{"from":"Pedro","text":"sei","time":"20:36"},{"day":"Domingo, 27 de Novembro"},{"from":"Pedro","text":"lembra daquilo do kyle q eu falei?","time":"12:30"},{"from":"Cauan","text":"lembro","time":"12:32"},{"from":"Pedro","text":"uma menina da sala comentou q a mãe dele foi embora com outra pessoa","time":"12:33"},{"from":"Pedro","text":"não sei se é isso mesmo, ela falou q ouviu de alguém. história de corredor","time":"12:34"},{"from":"Cauan","text":"mano q pesado","time":"12:35"},{"from":"Cauan","text":"pera, e o pai dele?","time":"12:35"},{"from":"Pedro","text":"dizem q arrumou um trabalho em outra cidade e manda dinheiro todo mês","time":"12:37"},{"from":"Cauan","text":"então ele mora com quem?","time":"12:37"},{"from":"Pedro","text":"sozinho, pelo q falaram. ou quase","time":"12:38"},{"from":"Cauan","text":"caramba","time":"12:39"},{"from":"Cauan","text":"eu Ia fazer uma piada mas não tem como","time":"12:40"},{"from":"Pedro","text":"kakakakak até vc","time":"12:40"},{"from":"Cauan","text":"até eu, pedro. até eu","time":"12:41"},{"from":"Pedro","text":"tem q ver se é verdade antes de sair falando, né","time":"12:43"},{"from":"Cauan","text":"é. não vou falar pra ninguém","time":"12:44"},{"day":"Quinta-feira, 1 de Dezembro"},{"from":"Cauan","text":"mano o intervalo hj","time":"12:30"},{"from":"Pedro","text":"oq foi","time":"12:32"},{"from":"Cauan","text":"o kyle tava sentado sozinho de novo e o jason ficou jogando bolinha de papel nele","time":"12:33"},{"from":"Pedro","text":"vc riu?","time":"12:35"},{"from":"Cauan","text":"não Sei. um pouco. de nervoso","time":"12:36"},{"from":"Pedro","text":"cauan","time":"12:36"},{"from":"Cauan","text":"eu sei, eu sei","time":"12:37"},{"from":"Pedro","text":"se o q falaram for verdade, o cara já tá lidando com coisa demais","time":"12:39"},{"from":"Cauan","text":"vc acha q o jason sabe?","time":"12:41"},{"from":"Pedro","text":"não sei. e não sei se mudaria alguma coisa","time":"12:43"},{"from":"Cauan","text":"ele é meu amigo, pedro. não é tão ruim assim","time":"12:45"},{"from":"Pedro","text":"não falei q é ruim. falei q tá pesado","time":"12:46"},{"from":"Cauan","text":"tá, vou pensar nisso","time":"12:49"},{"day":"Domingo, 4 de Dezembro"},{"from":"Cauan","text":"meu cachorro comeu meu fone","time":"12:30"},{"from":"Pedro","text":"o bom ou o ruim?","time":"12:33"},{"from":"Cauan","text":"o bom, claro. Ele tem ódio de mim JAKSJAKSJ","time":"12:33"},{"from":"Pedro","text":"kakakakakak","time":"12:34"},{"day":"Quarta-feira, 7 de Dezembro"},{"from":"Cauan","text":"pedro tá aí?","time":"18:49"},{"from":"Cauan","text":"me atende","time":"18:50"},{"type":"call","kind":"voice","status":"missed","time":"18:51"},{"from":"Pedro","text":"tava no banho, oq foi","time":"18:53"},{"from":"Cauan","text":"me liga","time":"18:53"},{"type":"call","kind":"voice","status":"incoming","duration":"7 minutos","time":"18:54"},{"from":"Pedro","text":"não consigo parar de pensar nisso","time":"19:05"},{"from":"Cauan","text":"nem eu","time":"19:06"},{"from":"Pedro","text":"amanhã a gente vê o q faz","time":"19:08"},{"from":"Cauan","text":"tá","time":"19:09"},{"day":"Quinta-feira, 8 de Dezembro"},{"from":"Cauan","text":"mano me chamaram na coordenação hj","time":"21:20"},{"from":"Pedro","text":"eu sei, vi vc saindo da sala","time":"21:22"},{"from":"Cauan","text":"não sei o q falar se chamarem de novo","time":"21:23"},{"from":"Pedro","text":"eu não vou te dizer o q falar","time":"21:25"},{"from":"Cauan","text":"pq vc tá assim comigo","time":"21:25"},{"from":"Pedro","text":"não tô assim. só não quero combinar nada","time":"21:27"},{"from":"Cauan","text":"o jason tá surtando. Não atende nem eu","time":"21:29"},{"from":"Pedro","text":"eu sei. deve tá com medo tb","time":"21:31"},{"from":"Cauan","text":"o jason? medo?","time":"21:31"},{"from":"Pedro","text":"kakakakak não sei, cada um lida de um jeito","time":"21:33"},{"day":"Sábado, 10 de Dezembro"},{"from":"Cauan","text":"vc saiu mesmo do grupo","time":"20:40"},{"from":"Pedro","text":"saí. tava virando só briga","time":"20:42"},{"from":"Cauan","text":"eu saí primeiro, nem vem","time":"20:42"},{"from":"Pedro","text":"kakakakak verdade","time":"20:43"},{"from":"Cauan","text":"e agora?","time":"20:44"},{"from":"Pedro","text":"agora vcs precisam resolver o q aconteceu","time":"20:46"},{"from":"Cauan","text":"vcs?","time":"20:46"},{"from":"Pedro","text":"vc e o jason. e quem mais precisar","time":"20:48"},{"from":"Cauan","text":"o jason não quer nem ouvir","time":"20:49"},{"from":"Pedro","text":"então fala com ele separado. mas não dá pra deixar assim","time":"20:51"},{"from":"Cauan","text":"e se piorar?","time":"20:52"},{"from":"Pedro","text":"já tá ruim, cauan","time":"20:53"},{"from":"Cauan","text":"...","time":"20:55"},{"from":"Cauan","text":"vou tentar falar com ele amanhã","time":"21:03"},{"from":"Pedro","text":"tenta mesmo","time":"21:04"}]},
+{"title":"Jason","subtitle":"Conversa privada","avatar":"J","avatarKey":"jason","owner":"Pedro","messages":[{"day":"Sexta-feira, 11 de Novembro"},{"from":"Jason","text":"pedro vc vai jogar hj?","time":"20:44"},{"from":"Pedro","text":"vou. 10 min","time":"20:46"},{"from":"Jason","text":"demora pra caralho KKKKKK","time":"20:46"},{"from":"Pedro","text":"kakakakak calma","time":"20:47"},{"from":"Jason","text":"vem logo q o cauan tá carregando o time e tá pior q todo mundo","time":"20:48"},{"day":"Segunda-feira, 14 de Novembro"},{"from":"Jason","text":"olha esse vídeo KKKKKK","time":"13:12"},{"from":"Pedro","text":"kakakakak q isso","time":"13:15"},{"from":"Jason","text":"o cara caiu da cadeira no meio da aula e o professor continuou falando","time":"13:15"},{"from":"Pedro","text":"o professor nem piscou","time":"13:16"},{"day":"Quinta-feira, 17 de Novembro"},{"from":"Jason","text":"pedro tu fez o exercício de matemática?","time":"21:30"},{"from":"Pedro","text":"fiz, quer ver?","time":"21:33"},{"from":"Jason","text":"manda foto","time":"21:33"},{"from":"Pedro","media":"img/midia/fotomat.jpg","kind":"image","time":"21:35"},{"from":"Jason","text":"valeu. tu é o único q presta nesse grupo","time":"21:36"},{"from":"Pedro","text":"kakakakak vou cobrar","time":"21:37"},{"from":"Jason","text":"cobra do cauan","time":"21:37"},{"day":"Terça-feira, 6 de Dezembro"},{"from":"Pedro","text":"foi mal ter falado do kyle no grupo na frente de todo mundo","time":"21:10"},{"from":"Jason","text":"tá de boa","time":"21:14"},{"from":"Jason","text":"mas na próxima fala comigo antes","time":"21:14"},{"from":"Pedro","text":"tá, justo","time":"21:16"},{"from":"Jason","text":"vc é de boa, pedro. diferente do john q fica de sermão","time":"21:17"},{"from":"Pedro","text":"ele só falou o q achou","time":"21:19"},{"from":"Jason","text":"tá tá","time":"21:19"},{"from":"Jason","text":"tô cansado disso","time":"21:20"},{"from":"Pedro","text":"eu sei","time":"21:22"},{"day":"Quinta-feira, 8 de Dezembro"},{"from":"Jason","text":"tá acordado?","time":"22:15"},{"from":"Pedro","text":"tô","time":"22:17"},{"from":"Jason","text":"vem jogar","time":"22:17"},{"from":"Pedro","text":"não tô com cabeça hj","time":"22:19"},{"from":"Jason","text":"tá bom. se mudar de ideia me chama","time":"22:20"},{"from":"Pedro","text":"jason, vc tá bem?","time":"22:24"},{"from":"Jason","text":"tô. por que não estaria?","time":"22:26"},{"from":"Pedro","text":"sei lá","time":"22:27"},{"from":"Jason","text":"tô ótimo","time":"22:28"},{"day":"Sábado, 10 de Dezembro"},{"from":"Jason","text":"vcs saíram todos? KKKKKK q ridículo","time":"18:27"},{"from":"Pedro","text":"não é piada, jason","time":"18:29"},{"from":"Jason","text":"não tô rindo","time":"18:30"},{"from":"Jason","text":"fala sério","time":"18:30"},{"from":"Pedro","text":"se quiser conversar, eu tô aqui. mas não pelo grupo","time":"18:33"},{"from":"Jason","text":"não tenho nada pra conversar","time":"18:35"},{"from":"Pedro","text":"tá","time":"18:36"}]}
+]},
+ amigo3:{password:"amigo3",title:"Cauan",subtitle:"Conta pessoal",avatar:"3",conversations:[
+{"title":"Jason","subtitle":"Conversa privada","avatar":"J","avatarKey":"jason","owner":"Cauan","messages":[{"day":"Quinta-feira, 10 de Novembro"},{"from":"Jason","text":"só vc apareceu KKKKKK","time":"22:48"},{"from":"Cauan","text":"o pedro tava com o tio dele e o john nem viu a mensagem","time":"22:50"},{"from":"Jason","text":"o john nunca vê nada","time":"22:50"},{"from":"Jason","text":"mas vc apareceu, tá aprovado","time":"22:51"},{"from":"Cauan","text":"obrigado chefe AKKAKAKSKSK","time":"22:52"},{"from":"Jason","text":"KKKKKK amanhã de novo","time":"22:53"},{"from":"Cauan","text":"fechado","time":"22:54"},{"day":"Domingo, 13 de Novembro"},{"from":"Jason","text":"vc é o único q aguenta meu humor","time":"23:05"},{"from":"Cauan","text":"aprendi a aguentar","time":"23:07"},{"from":"Jason","text":"como assim","time":"23:07"},{"from":"Cauan","text":"lembra q vc perguntou por q eu faço piada de tudo?","time":"23:09"},{"from":"Jason","text":"perguntei pq vc é palhaço KKKKKK","time":"23:09"},{"from":"Cauan","text":"AKKAKAKSKSK é isso mesmo","time":"23:10"},{"from":"Cauan","text":"mas tem motivo","time":"23:11"},{"from":"Cauan","text":"eu morava em outra cidade até os 12 anos. na escola de lá eu era o cara q ninguém queria no grupo de trabalho","time":"23:12"},{"from":"Cauan","text":"riam do meu jeito de falar, do meu tênis, de tudo","time":"23:13"},{"from":"Cauan","text":"um dia um cara jogou meu caderno no vaso do banheiro e a sala inteira riu","time":"23:14"},{"from":"Cauan","text":"eu ri junto. foi o jeito q eu achei de ninguém ver q eu tava com vontade de chorar","time":"23:14"},{"from":"Jason","text":"caralho cauan","time":"23:16"},{"from":"Cauan","text":"aí meu pai arrumou emprego aqui e a gente mudou","time":"23:18"},{"from":"Cauan","text":"minha mãe é técnica de enfermagem, vive de plantão. meu pai dirige pra uma empresa de entrega e quando chega em casa só pergunta das notas","time":"23:19"},{"from":"Cauan","text":"quando cheguei aqui eu prometi q ninguém ia rir de mim de novo. então eu passei a rir primeiro","time":"23:20"},{"from":"Jason","text":"vc lembra da primeira semana?","time":"23:22"},{"from":"Cauan","text":"lembro","time":"23:23"},{"from":"Jason","text":"tu tava sentado sozinho no pátio com um salgado","time":"23:23"},{"from":"Cauan","text":"vc nem sabe, mas foi a primeira vez em anos q alguém me chamou pra alguma coisa","time":"23:24"},{"from":"Jason","text":"para de drama KKKKKK","time":"23:26"},{"from":"Jason","text":"mas de nada","time":"23:26"},{"from":"Cauan","text":"valeu mesmo, jason","time":"23:27"},{"from":"Jason","text":"dorme, palhaço","time":"23:28"},{"day":"Terça-feira, 15 de Novembro"},{"from":"Cauan","text":"mano eu escondi a mochila do kyle no armário da ed física AKKAKAKSKSK","time":"17:40"},{"from":"Jason","text":"KKKKKK sério??","time":"17:41"},{"from":"Cauan","text":"ele ficou 10 min procurando. eu fiquei olhando de longe","time":"17:41"},{"from":"Jason","text":"genial","time":"17:42"},{"from":"Jason","text":"e onde achou","time":"17:42"},{"from":"Cauan","text":"o zelador achou. ele nem olhou pra gente","time":"17:43"},{"from":"Jason","text":"esse cara é muito sem graça","time":"17:44"},{"from":"Cauan","text":"AKKAKAKSKSK","time":"17:45"},{"from":"Jason","text":"eu chamei ele pra jogar no começo do ano. duas vezes","time":"17:47"},{"from":"Jason","text":"ele deixou no visto","time":"17:47"},{"from":"Cauan","text":"n sabia disso","time":"17:49"},{"from":"Jason","text":"pois é. depois disso cansei de ser legal","time":"17:50"},{"day":"Quarta-feira, 23 de Novembro"},{"from":"Jason","text":"minha mãe me chamou de inútil hj","time":"21:12"},{"from":"Cauan","text":"pq","time":"21:14"},{"from":"Jason","text":"pq esqueci de lavar a louça. só isso","time":"21:14"},{"from":"Cauan","text":"ela sempre foi assim?","time":"21:15"},{"from":"Jason","text":"não. meus pais viviam brigando, mas ela n era assim comigo","time":"21:17"},{"from":"Jason","text":"eles se divorciaram faz um tempo","time":"21:17"},{"from":"Jason","text":"meu pai foi embora e ela ficou acabada. chorava na cozinha de madrugada","time":"21:18"},{"from":"Jason","text":"agora qnd eu respondo ela do jeito q meu pai respondia, ela explode","time":"21:19"},{"from":"Jason","text":"grita, joga as coisas. fala q eu sou igual a ele","time":"21:20"},{"from":"Cauan","text":"e vc responde igual ele?","time":"21:22"},{"from":"Jason","text":"n sei. acho q sim. sai sem eu querer","time":"21:23"},{"from":"Jason","text":"aí ela fica pior, eu fico pior. todo dia","time":"21:24"},{"from":"Jason","text":"porra, n começa com pena","time":"21:25"},{"from":"Cauan","text":"n é pena. se quiser dormir aqui no fim de semana minha mãe nem liga","time":"21:26"},{"from":"Jason","text":"tô de boa","time":"21:27"},{"from":"Cauan","text":"tá. mas a oferta fica","time":"21:28"},{"from":"Jason","text":"valeu","time":"21:30"},{"day":"Domingo, 27 de Novembro"},{"from":"Cauan","text":"olha isso KKKKKK","time":"21:36"},{"from":"Cauan","media":"img/midia/videocachorro.mp4","kind":"video","time":"21:36"},{"from":"Jason","text":"KKKKKK pqp","time":"21:38"},{"from":"Jason","text":"manda pro grupo","time":"21:38"},{"from":"Cauan","text":"vou mandar pro john primeiro","time":"21:39"},{"from":"Jason","text":"ele não vai entender KKKKKK","time":"21:40"},{"from":"Cauan","text":"entendeu nada. falou q n viu graça","time":"21:50"},{"from":"Jason","text":"KKKKKK previsível","time":"21:51"},{"day":"Terça-feira, 29 de Novembro"},{"from":"Cauan","text":"mano o kyle fala sozinho quando lê na biblioteca","time":"12:50"},{"from":"Cauan","text":"filmei de longe","time":"12:50"},{"from":"Jason","text":"KKKKKK kkkkk","time":"12:52"},{"from":"Jason","text":"tu é foda","time":"12:52"},{"from":"Cauan","text":"AKKAKAKSKSK guardei pra vc ver","time":"12:53"},{"day":"Quinta-feira, 1 de Dezembro"},{"from":"Jason","text":"viu a cara dele qnd a bolinha bateu KKKKKK","time":"13:05"},{"from":"Cauan","text":"AKKAKAKSKSK vi","time":"13:06"},{"from":"Jason","text":"vc devia ter jogado uma tb","time":"13:06"},{"from":"Cauan","text":"eu joguei uma lembra","time":"13:08"},{"from":"Jason","text":"joga duas amanhã","time":"13:08"},{"from":"Cauan","text":"kkkk","time":"13:10"},{"from":"Cauan","text":"mas ele tava de cabeça baixa o tempo todo","time":"13:12"},{"from":"Jason","text":"e?","time":"13:13"},{"from":"Cauan","text":"nada. só falei","time":"13:14"},{"day":"Segunda-feira, 5 de Dezembro"},{"from":"Cauan","text":"vc seguiu ele até a biblioteca msm?","time":"18:58"},{"from":"Jason","text":"pq ele tava me ignorando","time":"19:00"},{"from":"Cauan","text":"ele pediu pra vc parar","time":"19:01"},{"from":"Jason","text":"o john tá me tirando do sério","time":"19:01"},{"from":"Cauan","text":"ele só falou q tava desconfortável","time":"19:03"},{"from":"Jason","text":"vc tá do lado dele?","time":"19:04"},{"from":"Cauan","text":"n. só n quero briga","time":"19:05"},{"from":"Jason","text":"o kyle é problema meu, entendeu?","time":"19:06"},{"from":"Cauan","text":"entendi","time":"19:07"},{"day":"Terça-feira, 6 de Dezembro"},{"from":"Jason","text":"tá em casa?","time":"21:31"},{"from":"Cauan","text":"tô. pq?","time":"21:33"},{"from":"Jason","text":"vem pra praça da passarela","time":"21:33"},{"from":"Cauan","text":"agora??","time":"21:34"},{"from":"Jason","text":"vem logo","time":"21:35"},{"from":"Cauan","text":"pra q","time":"21:36"},{"from":"Jason","text":"pra conversar KKKKKK","time":"21:36"},{"from":"Cauan","text":"tá. 10 min","time":"21:38"},{"from":"Cauan","text":"jason","time":"22:19"},{"from":"Cauan","text":"jason atende","time":"22:19"},{"type":"call","kind":"voice","status":"missed","time":"22:21"},{"from":"Cauan","text":"ele não levantou","time":"22:23"},{"from":"Jason","text":"para de ligar","time":"22:40"},{"from":"Jason","text":"vc não viu nada. entendeu?","time":"22:40"},{"from":"Jason","text":"🚫 Esta mensagem foi apagada","time":"22:41"},{"from":"Cauan","text":"e se ele precisar de ajuda?","time":"22:43"},{"from":"Jason","text":"alguém vai achar ele. passa gente lá toda hora","time":"22:44"},{"from":"Cauan","text":"vc ouviu o barulho","time":"22:45"},{"from":"Jason","text":"CALA A BOCA","time":"22:46"},{"from":"Jason","text":"apaga o q vc filmou. agora","time":"22:46"},{"from":"Cauan","text":"tá","time":"22:48"},{"day":"Quarta-feira, 7 de Dezembro"},{"from":"Cauan","text":"vc dormiu?","time":"07:12"},{"from":"Jason","text":"dormi","time":"07:30"},{"from":"Cauan","text":"ele n veio hj","time":"12:41"},{"from":"Jason","text":"vai ver tava doente","time":"12:44"},{"from":"Cauan","text":"jason","time":"12:45"},{"from":"Jason","text":"n começa","time":"12:46"},{"from":"Cauan","text":"mano tão falando q ele tá no hospital","time":"17:52"},{"from":"Jason","text":"quem falou","time":"17:55"},{"from":"Cauan","text":"uma menina da secretaria","time":"17:56"},{"from":"Jason","text":"n é problema nosso","time":"17:58"},{"from":"Cauan","text":"jason...","time":"17:58"},{"from":"Jason","text":"n vou falar disso por mensagem","time":"18:01"},{"day":"Quinta-feira, 8 de Dezembro"},{"from":"Cauan","text":"me chamaram na coordenação","time":"15:42"},{"from":"Jason","text":"o q vc falou","time":"15:44"},{"from":"Cauan","text":"q tava em casa","time":"15:44"},{"from":"Jason","text":"CARALHO CAUAN","time":"15:45"},{"from":"Jason","text":"eu falei q tava jogando com vc online","time":"15:45"},{"from":"Cauan","text":"vc n me avisou","time":"15:46"},{"from":"Jason","text":"vc n atendeu","time":"15:46"},{"from":"Jason","text":"agora vão ver q as versões n batem","time":"15:47"},{"from":"Cauan","text":"eu n sabia","time":"15:48"},{"from":"Jason","text":"se chamarem de novo fala q tava jogando comigo. simples","time":"15:49"},{"from":"Cauan","text":"eles podem olhar o histórico do jogo?","time":"15:51"},{"from":"Jason","text":"n sei. n sou detetive","time":"15:52"},{"from":"Cauan","text":"não sei se consigo","time":"15:53"},{"from":"Jason","text":"vc consegue. vc é bom em fingir","time":"15:54"},{"from":"Cauan","text":"...","time":"15:56"},{"day":"Sexta-feira, 9 de Dezembro"},{"from":"Cauan","text":"o pedro sabe q a gente tava lá","time":"21:05"},{"from":"Jason","text":"vc contou?","time":"21:07"},{"from":"Cauan","text":"ele me perguntou direto e eu n consegui mentir","time":"21:08"},{"from":"Jason","text":"vc é um merda, cauan","time":"21:09"},{"from":"Cauan","text":"eu sei","time":"21:10"},{"from":"Jason","text":"tô falando sério","time":"21:11"},{"from":"Cauan","text":"eu sei q tá","time":"21:12"},{"day":"Sábado, 10 de Dezembro"},{"from":"Jason","text":"satisfeito?","time":"18:27"},{"from":"Cauan","text":"n era pra ser assim","time":"18:29"},{"from":"Jason","text":"vc saiu primeiro","time":"18:30"},{"from":"Cauan","text":"eu sei","time":"18:31"},{"from":"Jason","text":"some","time":"18:33"},{"day":"Domingo, 11 de Dezembro"},{"from":"Cauan","text":"jason, preciso falar contigo. n é por grupo","time":"15:20"},{"type":"call","kind":"voice","status":"missed","time":"15:24"},{"from":"Cauan","text":"atende pf","time":"15:26"},{"from":"Jason","text":"fala. rápido","time":"15:48"},{"from":"Cauan","text":"eu n tô dormindo direito desde terça","time":"15:50"},{"from":"Cauan","text":"toda vez q fecho o olho eu vejo ele descendo a escada","time":"15:50"},{"from":"Jason","text":"vc tá exagerando","time":"15:52"},{"from":"Cauan","text":"n tô","time":"15:53"},{"from":"Cauan","text":"eu fui pra praça pq vc mandou. eu sabia q ia dar merda e fui mesmo","time":"15:55"},{"from":"Cauan","text":"fiquei na parte de baixo da escada pra ele n sair pelo outro lado","time":"15:56"},{"from":"Cauan","text":"eu ri. falei pra onde vc vai, kyle? como se fosse brincadeira","time":"15:57"},{"from":"Cauan","text":"ele me olhou e pediu pra eu sair da frente. educado. e eu n saí","time":"15:58"},{"from":"Cauan","text":"eu tava filmando. com o celular na mão, rindo","time":"15:59"},{"from":"Jason","text":"chega","time":"16:01"},{"from":"Cauan","text":"aí vc falou alguma coisa pra ele lá em cima e eu virei o rosto pra rir","time":"16:02"},{"from":"Cauan","text":"quando olhei de novo ele já tava no chão","time":"16:03"},{"from":"Cauan","text":"eu n vi o q aconteceu, jason. eu tava rindo e olhando a tela","time":"16:04"},{"from":"Cauan","text":"só ouvi o barulho","time":"16:05"},{"from":"Jason","text":"ele escorregou. vc viu","time":"16:08"},{"from":"Cauan","text":"eu n vi nada, foi o q eu acabei de falar","time":"16:09"},{"from":"Cauan","text":"escorregar n faz o barulho q eu ouvi. nem vc falar sai da frente daquele jeito","time":"16:10"},{"from":"Jason","text":"KKKKKK vc tá ouvindo coisa","time":"16:12"},{"from":"Cauan","text":"eu tenho o vídeo, jason. n apaguei","time":"16:13"},{"from":"Jason","text":"vc tá me ameaçando?","time":"16:15"},{"from":"Cauan","text":"n","time":"16:16"},{"from":"Cauan","text":"tô dizendo q n consigo mais fingir","time":"16:17"},{"from":"Cauan","text":"eu saí correndo. eu n liguei pra ninguém. ele tava deitado lá e eu fui pra casa tomar banho","time":"16:18"},{"from":"Cauan","text":"eu menti pra coordenação. fiz tudo errado e vc sabe disso","time":"16:19"},{"from":"Cauan","text":"sabe o q eu pensei? q eu era ele na outra cidade, jason","time":"16:21"},{"from":"Cauan","text":"e mesmo sabendo como é eu fiquei do lado de quem ria","time":"16:22"},{"from":"Jason","text":"sai dessa conversa","time":"16:58"},{"from":"Cauan","text":"n","time":"17:00"},{"from":"Jason","text":"cauan","time":"17:12"},{"from":"Jason","text":"eu","time":"17:13"},{"from":"Jason","text":"FUI EU","time":"17:14"},{"from":"Jason","text":"FUI EU PORRA","time":"17:14"},{"from":"Jason","text":"eu empurrei ele","time":"17:15"},{"from":"Cauan","text":"eu sabia","time":"17:16"},{"from":"Jason","text":"eu só queria q ele parasse de me ignorar","time":"17:17"},{"from":"Jason","text":"eu tentei falar com ele um monte de vez. ele sempre olhava pra mim como se eu n existisse","time":"17:17"},{"from":"Jason","text":"em casa eu grito e ninguém me escuta. na escola ele nem olhava na minha cara","time":"17:18"},{"from":"Jason","text":"toda a raiva q eu tenho da minha mãe e do meu pai eu joguei nele","time":"17:18"},{"from":"Jason","text":"eu sabia q n era culpa dele. saber n adiantava","time":"17:19"},{"from":"Jason","text":"eu empurrei uma vez e ele agarrou o corrimão. aí eu empurrei de novo","time":"17:20"},{"from":"Jason","text":"ele n gritou. ele só me olhou. e caiu","time":"17:21"},{"from":"Jason","text":"eu ouvi o barulho","time":"17:22"},{"from":"Jason","text":"eu desci. chamei o nome dele. ele n respondeu","time":"17:23"},{"from":"Jason","text":"tinha sangue na calçada","time":"17:24"},{"from":"Jason","text":"e eu corri. igual vc","time":"17:25"},{"from":"Cauan","text":"e depois?","time":"17:26"},{"from":"Jason","text":"depois eu fui pra casa e fingi q tava tudo normal","time":"17:27"},{"from":"Jason","text":"mandei vc apagar o vídeo pq eu sabia q ele mostrava eu empurrando","time":"17:28"},{"from":"Jason","text":"falei pra coordenação q tava jogando com vc pq n sabia mais o q dizer","time":"17:29"},{"from":"Jason","text":"a tia da secretaria falou q ele tá na UTI","time":"17:31"},{"from":"Jason","text":"eu n durmo desde terça tb","time":"17:32"},{"from":"Cauan","text":"a gente precisa contar","time":"17:34"},{"from":"Jason","text":"n consigo","time":"17:35"},{"from":"Cauan","text":"eu vou contigo. eu conto a minha parte e vc conta a sua","time":"17:36"},{"from":"Jason","text":"e se ele n acordar","time":"17:38"},{"from":"Cauan","text":"então mais ainda","time":"17:39"},{"from":"Jason","text":"me dá até amanhã","time":"17:41"},{"from":"Cauan","text":"tá. mas n some","time":"17:42"},{"from":"Jason","text":"n vou","time":"17:44"},{"from":"Jason","text":"cauan","time":"17:45"},{"from":"Jason","text":"desculpa por ter te chamado praquela praça","time":"17:45"},{"from":"Cauan","text":"n é só vc q tem q pedir desculpa","time":"17:47"}]}
+]}
+};
+// v18: a conversa John-Pedro da conta do Pedro e uma copia exata da conta do John
+(function(){const j=ACCOUNTS.amigo1.conversations.find(c=>c.title==="Pedro");ACCOUNTS.amigo2.conversations.unshift({title:"John",subtitle:"Conversa privada",avatar:"1",avatarKey:"amigo1",owner:"Pedro",messages:JSON.parse(JSON.stringify(j.messages))});})();
+// Para onde o "clique" do Cauan leva: a pagina da reportagem (reportagem.html, na mesma pasta deste arquivo).
+const LINK_CLIQUE="reportagem.html";
+// v21: a conta do Cauan tem copias exatas das conversas dele com o Pedro e com o John (vistas pelo lado do Cauan)
+(function(){const A=ACCOUNTS,clone=o=>JSON.parse(JSON.stringify(o));
+ const doPedro=A.amigo2.conversations.find(c=>c.title==="Cauan"),doJohn=A.amigo1.conversations.find(c=>c.title==="Cauan");
+ const vistaDoCauan=m=>m.type==="call"&&m.status==="incoming"?Object.assign({},m,{status:"outgoing"}):m;
+ A.amigo3.conversations.push(
+  {title:"Pedro",subtitle:"Conversa privada",avatar:"2",avatarKey:"amigo2",owner:"Cauan",messages:clone(doPedro.messages).map(vistaDoCauan)},
+  {title:"John",subtitle:"Conversa privada",avatar:"1",avatarKey:"amigo1",owner:"Cauan",messages:clone(doJohn.messages).map(m=>m.link?Object.assign({},m,{text:"clique",link:LINK_CLIQUE}):m)});})();
+const PHOTO_INFO=[
+ ["jason","Jason","img/avatars/jason.jpg"],
+ ["kyle","Kyle","img/avatars/kyle.jpg"],["amigo1","John","img/avatars/amigo1.jpg"],
+ ["amigo2","Pedro","img/avatars/amigo2.jpg"],["amigo3","Cauan","img/avatars/amigo3.jpg"]
+];
+// ORDEM DE DESBLOQUEIO: cada conta só abre depois que a anterior foi acessada.
+const ORDEM_ATIVA=true;
+const ORDEM_CONTAS=["grupo","amigo1","amigo2","amigo3"];
+const UNLOCK_STORE="misterioContasLiberadasV1";
+if(location.search.includes("resetar")){try{localStorage.removeItem(UNLOCK_STORE)}catch(e){}try{window.name=""}catch(e){}}
+// v28/v29: o progresso fica em 3 lugares: localStorage, window.name (sobrevive a recarregar a aba) e memoria da pagina.
+// Isso e necessario porque arquivos abertos direto do celular (endereco content://) costumam bloquear o localStorage.
+const MEM_LIBERADAS=[];const PREFIXO_NAME="misterio:";
+function lerName(){try{return window.name.startsWith(PREFIXO_NAME)?JSON.parse(window.name.slice(PREFIXO_NAME.length)):[]}catch(e){return[]}}
+function contasLiberadas(){let l=[];try{l=JSON.parse(localStorage.getItem(UNLOCK_STORE)||"[]")}catch(e){}
+ return l.concat(lerName().concat(MEM_LIBERADAS).filter((k,i,arr)=>!l.includes(k)&&arr.indexOf(k)===i))}
+function liberarConta(k){if(!MEM_LIBERADAS.includes(k))MEM_LIBERADAS.push(k);const l=contasLiberadas();
+ try{localStorage.setItem(UNLOCK_STORE,JSON.stringify(l))}catch(e){}try{window.name=PREFIXO_NAME+JSON.stringify(l)}catch(e){}}
+function contaLiberada(k){const i=ORDEM_CONTAS.indexOf(k);return !ORDEM_ATIVA||i<=0||contasLiberadas().includes(ORDEM_CONTAS[i-1])}
+function reiniciarProgresso(){MEM_LIBERADAS.length=0;try{localStorage.removeItem(UNLOCK_STORE)}catch(e){}try{window.name=""}catch(e){}}
+let currentAccount=null,previousScreen="loginScreen",currentConversation=0;
+const $=id=>document.getElementById(id);
+
+function photoSrc(key){return key==="grupo"?"img/avatars/grupo.jpg":PHOTO_INFO.find(x=>x[0]===key)?.[2]||""}
+function avatarMarkup(key,fallback,cls="avatar"){const src=key?photoSrc(key):"";return src?`<div class="${cls}"><img src="${src}" alt=""></div>`:`<div class="${cls}">${escapeHtml(fallback||"")}</div>`}
+function setAvatar(el,key,fallback){el.innerHTML="";const src=key?photoSrc(key):"";if(src){const img=document.createElement("img");img.src=src;img.alt="";el.appendChild(img)}else el.textContent=fallback||""}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function enterAccount(key){
+ currentAccount=key;const a=ACCOUNTS[key];$("topStatus").textContent=a.title;$("logout").style.display="block";
+ if(a.conversations.length===1){openConversation(0);show("chatScreen")}
+ else{const list=$("conversationList");list.innerHTML="";a.conversations.forEach((c,i)=>{
+  const b=document.createElement("button");b.className="account";b.innerHTML=`${avatarMarkup(c.avatarKey,c.avatar)}<div class="desc"><strong>${escapeHtml(c.title)}</strong><small>${escapeHtml(c.subtitle)}</small></div><span>›</span>`;
+  b.onclick=()=>{openConversation(i);show("chatScreen")};list.appendChild(b)});show("listScreen")}
+}
+function personKey(name){return ({"Jason":"jason","Kyle":"kyle","John":"amigo1","Pedro":"amigo2","Cauan":"amigo3"})[name]||null}
+function openConversation(i){
+ currentConversation=i;
+ const c=ACCOUNTS[currentAccount].conversations[i];$("chatTitle").textContent=c.title;$("chatSubtitle").textContent=c.subtitle;
+ setAvatar($("avatar"),c.avatarKey||(currentAccount==="grupo"?"grupo":personKey(c.title)),c.avatar);
+ const area=$("messages");area.innerHTML="";
+ c.messages.forEach((m,index)=>{
+  if(m.day){const d=document.createElement("div");d.className="day";d.textContent=m.day;area.appendChild(d);return}
+  if(m.type==="system"){const event=document.createElement("div");event.className="system-event";const label=document.createElement("span");label.textContent=m.text;event.appendChild(label);area.appendChild(event);return}
+  if(m.type==="call"){renderCallEvent(area,m);return}
+  const isMine=c.owner&&m.from===c.owner;
+  const previous=c.messages[index-1], next=c.messages[index+1];
+  const sameAsPrevious=!!previous&&!previous.day&&previous.type!=="call"&&previous.from===m.from;
+  const sameAsNext=!!next&&!next.day&&next.type!=="call"&&next.from===m.from;
+  const line=document.createElement("div");line.className="msgline"+(isMine?" mine":"")+(sameAsPrevious?" grouped":"");
+  if(!isMine){
+   if(sameAsNext){const spacer=document.createElement("div");spacer.className="mini-avatar avatar-spacer";line.appendChild(spacer)}
+   else{const key=personKey(m.from),av=document.createElement("div");av.className="mini-avatar";if(key){const img=document.createElement("img");img.src=photoSrc(key);img.alt="";av.appendChild(img)}else av.textContent=(m.from||"?").slice(0,1);line.appendChild(av)}
+  }
+  const bubble=document.createElement("div");bubble.className="msg"+(isMine?" mine":"")+(sameAsPrevious?" grouped":"");
+  if(!isMine&&!sameAsPrevious){const sender=document.createElement("div");sender.className="sender";sender.textContent=m.from;bubble.appendChild(sender)}
+  const body=document.createElement("div");if(m.media)renderMediaMessage(body,m);
+  else if(m.link){const a=document.createElement("a");a.className="msg-link";a.href=m.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent=m.text||m.link;body.appendChild(a)}
+  else body.textContent=m.text||"";bubble.appendChild(body);
+  const time=document.createElement("div");time.className="time";time.textContent=m.time;bubble.appendChild(time);line.appendChild(bubble);area.appendChild(line);
+ });area.scrollTop=area.scrollHeight;
+}
+
+function renderMediaMessage(body,m){
+ if(m.kind==="file"){const a=document.createElement("a");a.className="file-card";a.href=m.media;a.download=m.fileName||"";a.target="_blank";a.rel="noopener noreferrer";
+  const ext=((m.fileName||m.media).split(".").pop()||"").toUpperCase();const ic=document.createElement("div");ic.className="file-icon "+ext.toLowerCase();ic.textContent=ext.slice(0,4);
+  const info=document.createElement("div");info.className="file-info";const n=document.createElement("strong");n.textContent=m.fileName||m.media;const d=document.createElement("small");d.textContent=(m.fileInfo||ext)+" · toque para baixar";
+  info.append(n,d);a.append(ic,info);body.appendChild(a);return}
+ const kind=m.kind||(/\.(mp4|webm|mov|m4v|ogg)$/i.test(m.media)?"video":"image");
+ const fail=()=>{const n=document.createElement("div");n.className="media-file-note";n.textContent="Arquivo não encontrado";return n};
+ let el;
+ if(kind==="video"){el=document.createElement("video");el.src=m.media;el.controls=true;el.playsInline=true;el.preload="metadata"}
+ else{el=document.createElement("img");el.src=m.media;el.alt="Foto enviada";el.loading="lazy"}
+ el.className="media-content";el.addEventListener("error",()=>el.replaceWith(fail()));
+ body.appendChild(el);
+ if(m.text){const cap=document.createElement("div");cap.className="media-caption";cap.textContent=m.text;body.appendChild(cap)}
+}
+function renderCallEvent(area,m){
+ const line=document.createElement("div");line.className="callline";
+ const button=document.createElement("button");button.className="callcard";button.type="button";
+ const missed=m.status==="missed";
+ const icon=document.createElement("div");icon.className="callicon"+(missed?" missed":"");icon.textContent=m.kind==="video"?"▣":"☎";
+ const info=document.createElement("div");info.className="callinfo";
+ const title=document.createElement("strong");title.textContent=m.kind==="video"?"Chamada de vídeo":"Chamada de voz";
+ const subtitle=document.createElement("small");subtitle.textContent=missed?"Não atendida":(m.status==="outgoing"?"Realizada":"Recebida");
+ const time=document.createElement("small");time.textContent=m.time;info.append(title,subtitle,time);
+ const arrow=document.createElement("span");arrow.className="callarrow";arrow.textContent="›";
+ button.append(icon,info,arrow);button.addEventListener("click",()=>showCallDetails(m));
+ line.appendChild(button);area.appendChild(line);
+}
+function showCallDetails(m){
+ const missed=m.status==="missed";
+ const rows=[["Tipo",m.kind==="video"?"Chamada de vídeo":"Chamada de voz"],["Situação",missed?"Não atendida":(m.status==="outgoing"?"Realizada":"Recebida")],["Horário",m.time]];
+ if(m.duration)rows.push(["Duração",m.duration]);
+ const content=$("callDialogContent");content.innerHTML="";
+ rows.forEach(([label,value])=>{const row=document.createElement("div");row.className="call-detail";const a=document.createElement("span"),b=document.createElement("strong");a.textContent=label;b.textContent=value;row.append(a,b);content.appendChild(row)});
+ $("callOverlay").classList.add("show");
+}
+function closeCallDetails(){$("callOverlay").classList.remove("show")}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+
+$("closeCallDetails").onclick=closeCallDetails;
+$("callOverlay").addEventListener("click",e=>{if(e.target===$("callOverlay"))closeCallDetails()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCallDetails()});
+// v19/v20: as contas do Pedro (amigo2) e do Cauan (amigo3) abrem apenas com o login e a senha descobertos nas conversas.
+// A senha aceita qualquer formatacao (12/03/2008, 12:30-25-65...): so os digitos contam. O login ignora maiusculas.
+const LOGIN_ESPECIAL={amigo2:{user:"pedrox790",pass:"12032008"},amigo3:{user:"quertisen",pass:"12302565"}};
+function achaConta(u,p){for(const k in LOGIN_ESPECIAL){const e=LOGIN_ESPECIAL[k];if(u===e.user&&p.replace(/\D/g,"")===e.pass)return k}
+ if(LOGIN_ESPECIAL[u])return null;return ACCOUNTS[u]&&ACCOUNTS[u].password===p?u:null}
+// v26/v27: os campos mostram tracinhos (um por caractere) quando a conta da lista abaixo e a proxima a ser aberta. Hoje so o Cauan.
+const CONTAS_COM_TRACOS=["amigo3"];
+const PLACEHOLDER_PADRAO={user:$("username").placeholder,pass:$("password").placeholder};
+function tracos(n){return Array(n).fill("-").join(" ")}
+function atualizarDicaLogin(){let user=PLACEHOLDER_PADRAO.user,pass=PLACEHOLDER_PADRAO.pass;const lib=contasLiberadas();
+ for(const k of CONTAS_COM_TRACOS){const e=LOGIN_ESPECIAL[k],i=ORDEM_CONTAS.indexOf(k);if(e&&i>0&&lib.includes(ORDEM_CONTAS[i-1])&&!lib.includes(k)){user=tracos(e.user.length);pass=tracos(e.pass.length);break}}
+ $("username").placeholder=user;$("password").placeholder=pass}
+$("loginBtn").onclick=()=>{
+ const u=$("username").value.trim().toLowerCase(),p=$("password").value;
+ if(u==="resetar"){reiniciarProgresso();atualizarDicaLogin();$("password").value="";$("error").textContent="Progresso reiniciado.";return}
+ const k=achaConta(u,p);
+ if(!k){$("error").textContent="Usuário ou senha incorretos.";return}
+ if(!contaLiberada(k)){$("error").textContent="Acesso negado. Esta conta ainda não foi liberada.";return}
+ $("error").textContent="";
+ liberarConta(k);
+ enterAccount(k);
+ notificarHistoria("Acesso autorizado: "+ACCOUNTS[k].title);
+};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+atualizarDicaLogin();
+$("back").onclick=()=>{const a=ACCOUNTS[currentAccount];if(a.conversations.length>1)show("listScreen");else logout()};
+function logout(){currentAccount=null;$("username").value="";$("password").value="";$("logout").style.display="none";$("topStatus").textContent="acesso privado";show("loginScreen");atualizarDicaLogin()}
+$("logout").onclick=logout;
+
+
+// v35 — notificações discretas de progressão.
+let storyToastTimer=null;
+function notificarHistoria(mensagem){
+ const t=$("storyToast");
+ if(!t)return;
+ t.textContent=mensagem;t.classList.add("show");
+ clearTimeout(storyToastTimer);
+ storyToastTimer=setTimeout(()=>t.classList.remove("show"),3200);
+}
+
+
+</script>
+</body></html>
